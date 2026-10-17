@@ -1,7 +1,8 @@
-return { 
-    'nvim-telescope/telescope.nvim', tag = '0.1.8',
+return {
+    -- 0.1.8 relies on the old nvim-treesitter API and errors when previewing markdown
+    'nvim-telescope/telescope.nvim', version = '^0.2.0',
     dependencies = { 'nvim-lua/plenary.nvim' },
     config = function()
-            local builtin = require("telescope.builtin")
+            require("telescope").setup()
     end
 }

@@ -16,7 +16,16 @@ return {
      },
      keys = {
        { "<C-j>", function() Snacks.terminal() end, desc = "Toggle Terminal" },
-       { "<C-k>", function() Snacks.terminal():close() end, desc = "Quit Terminal", mode = {"n", "t"} },
+       -- only close an existing terminal (Snacks.terminal() would toggle/create one first)
+       {
+         "<C-k>",
+         function()
+           local term = Snacks.terminal.get(nil, { create = false })
+           if term then term:close() end
+         end,
+         desc = "Quit Terminal",
+         mode = { "n", "t" },
+       },
      },
      config = function(_, opts)
          require("snacks").setup(opts)

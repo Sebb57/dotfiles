@@ -205,7 +205,7 @@ endfunction
 
 nnoremap <C-p> :call InsertHeaderPython()<CR>
 
-autocmd BufNewFile *.c call InsertHeaderC()
+autocmd BufNewFile *.c call InsertHeaderCE()
 autocmd BufNewFile *.h call InsertHeaderH()
 autocmd BufNewFile *.py call InsertHeaderPython()
 autocmd BufNewFile Makefile call InsertHeaderMakefile()

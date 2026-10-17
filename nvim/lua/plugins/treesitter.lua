@@ -1,61 +1,70 @@
 return {
   {
+    -- the old `master` branch is frozen and breaks on nvim 0.12
+    -- (markdown: "attempt to call method 'range' (a nil value)")
     'nvim-treesitter/nvim-treesitter',
-    build = function()
-      local ts_update = require('nvim-treesitter.install').update({ with_sync = true })
-      ts_update()
-    end,
-    dependencies = {
-      'nvim-treesitter/nvim-treesitter-refactor',
-    },
+    branch = 'main',
+    lazy = false,
+    build = ':TSUpdate',
     config = function()
-      local parser_install_dir = vim.fn.stdpath("data") .. "/site"
-      vim.opt.runtimepath:prepend(parser_install_dir)
+      local ts = require('nvim-treesitter')
 
-      require('nvim-treesitter.configs').setup {
-        parser_install_dir = parser_install_dir,
-        ensure_installed = {
-          "c",
-          "cpp",
-          "css",
-          "dockerfile",
-          "html",
-          "javascript",
-          "json",
-          "jsonc",
-          "lua",
-          "markdown",
-          "markdown_inline",
-          "python",
-          "rust",
-          "tsx",
-          "typescript",
-          "vim",
-          "yaml",
-          "bash",
-          "go",
-          "graphql",
-        },
-        sync_install = false,
-        auto_install = true,
+      ts.install({
+        "c",
+        "cpp",
+        "css",
+        "dockerfile",
+        "html",
+        "javascript",
+        "json",
+        "lua",
+        "markdown",
+        "markdown_inline",
+        "python",
+        "rust",
+        "tsx",
+        "typescript",
+        "vim",
+        "vimdoc",
+        "query",
+        "regex",
+        "yaml",
+        "toml",
+        "bash",
+        "go",
+        "graphql",
+        "haskell",
+        "make",
+      })
 
-        highlight = {
-          enable = true,
-          additional_vim_regex_highlighting = false,
-        },
+      local function start(buf, lang)
+        if not vim.api.nvim_buf_is_valid(buf) or not pcall(vim.treesitter.start, buf, lang) then
+          return
+        end
+        if vim.treesitter.query.get(lang, 'indents') then
+          vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
+      end
 
-        indent = { enable = true },
-
-        refactor = {
-          highlight_definitions = { enable = false },
-          highlight_current_scope = { enable = false },
-          smart_rename = {
-            enable = true,
-            keymaps = {
-            },
-          },
-        },
-      }
+      -- highlight + indent for every filetype, installing missing parsers on the fly
+      vim.api.nvim_create_autocmd('FileType', {
+        group = vim.api.nvim_create_augroup('treesitter_start', { clear = true }),
+        callback = function(args)
+          local buf, lang = args.buf, vim.treesitter.language.get_lang(args.match)
+          if not lang then
+            return
+          end
+          if vim.treesitter.language.add(lang) then
+            start(buf, lang)
+          elseif vim.list_contains(ts.get_available(), lang) then
+            ts.install(lang):await(function(err)
+              if not err then
+                vim.schedule(function() start(buf, lang) end)
+              end
+            end)
+          end
+        end,
+      })
     end,
   },
 

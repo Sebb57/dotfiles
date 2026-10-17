@@ -29,44 +29,33 @@ return {
   {
     'williamboman/mason.nvim',
     cmd = 'Mason',
-    event = 'BufReadPre',
-    dependencies = {
-      'williamboman/mason-lspconfig.nvim',
-      'neovim/nvim-lspconfig',
-    },
-    config = function()
-      require('mason').setup({
-        ui = {
-          border = 'rounded',
-          icons = {
-            package_installed = "✓",
-            package_pending = "➜",
-            package_uninstalled = "✗"
-          }
+    opts = {
+      ui = {
+        border = 'rounded',
+        icons = {
+          package_installed = "✓",
+          package_pending = "➜",
+          package_uninstalled = "✗"
         }
-      })
-      
-      require('mason-lspconfig').setup({
-        ensure_installed = {
-          'lua_ls',
-          'clangd',
-          'pyright',
-          'ts_ls',
-          'html',
-          'cssls',
-          'eslint',
-          'tailwindcss',
-          'emmet_ls',
-          'rust_analyzer',
-          'gopls',
-        },
-        automatic_installation = true,
-      })
-    end
+      }
+    },
   },
   {
+    -- neovim API completion/types in the config (replaces the archived neodev.nvim)
+    'folke/lazydev.nvim',
+    ft = 'lua',
+    opts = {
+      library = {
+        { path = '${3rd}/luv/library', words = { 'vim%.uv' } },
+        { path = 'snacks.nvim', words = { 'Snacks' } },
+      },
+    },
+  },
+  -- JSON/YAML schemas (package.json, tsconfig, docker-compose, github workflows...)
+  { 'b0o/SchemaStore.nvim', lazy = true, version = false },
+  {
     'hrsh7th/nvim-cmp',
-    event = 'InsertEnter',
+    event = { 'InsertEnter', 'CmdlineEnter' },
     dependencies = {
       'hrsh7th/cmp-nvim-lsp',
       'hrsh7th/cmp-buffer',
@@ -84,9 +73,12 @@ return {
       local luasnip = require('luasnip')
       local lspkind = require('lspkind')
       local ok_autopairs, cmp_autopairs = pcall(require, 'nvim-autopairs.completion.cmp')
-      
+
       require("luasnip.loaders.from_vscode").lazy_load()
-      
+
+      -- in prose, <CR> must insert a newline unless an item was explicitly picked
+      local prose = { markdown = true, text = true, gitcommit = true }
+
       cmp.setup({
         snippet = {
           expand = function(args)
@@ -107,7 +99,13 @@ return {
         mapping = cmp.mapping.preset.insert({
           ['<C-Space>'] = cmp.mapping.complete(),
           ['<C-e>'] = cmp.mapping.abort(),
-          ['<CR>'] = cmp.mapping.confirm({ select = true }),
+          ['<CR>'] = cmp.mapping(function(fallback)
+            if cmp.visible() and (cmp.get_selected_entry() or not prose[vim.bo.filetype]) then
+              cmp.confirm({ select = true })
+            else
+              fallback()
+            end
+          end),
           ['<Up>'] = cmp.mapping.select_prev_item(),
           ['<Down>'] = cmp.mapping.select_next_item(),
           ['<Tab>'] = cmp.mapping(function(fallback)
@@ -130,6 +128,7 @@ return {
           end, { 'i', 's' }),
         }),
         sources = cmp.config.sources({
+          { name = 'lazydev', group_index = 0 },
           { name = 'nvim_lsp', priority = 1000 },
           { name = 'luasnip', priority = 750 },
           { name = 'nvim_lua', priority = 650 },
@@ -144,17 +143,39 @@ return {
         },
       })
 
+      -- markdown: marksman (headings, [links](), [[wiki links]]), snippets, file paths,
+      -- and words from every open buffer
+      cmp.setup.filetype({ 'markdown' }, {
+        sources = cmp.config.sources({
+          { name = 'nvim_lsp', priority = 1000 },
+          { name = 'luasnip', priority = 750 },
+          { name = 'path', priority = 500 },
+        }, {
+          {
+            name = 'buffer',
+            keyword_length = 3,
+            option = {
+              get_bufnrs = function()
+                return vim.tbl_filter(function(b)
+                  return vim.bo[b].buflisted and vim.api.nvim_buf_line_count(b) < 10000
+                end, vim.api.nvim_list_bufs())
+              end,
+            },
+          },
+        }),
+      })
+
       if ok_autopairs then
         cmp.event:on('confirm_done', cmp_autopairs.on_confirm_done())
       end
-      
+
       cmp.setup.cmdline({ '/', '?' }, {
         mapping = cmp.mapping.preset.cmdline(),
         sources = {
           { name = 'buffer' }
         }
       })
-      
+
       cmp.setup.cmdline(':', {
         mapping = cmp.mapping.preset.cmdline(),
         sources = cmp.config.sources({
@@ -167,48 +188,30 @@ return {
   },
   {
     'neovim/nvim-lspconfig',
-    event = 'BufReadPre',
+    event = { 'BufReadPre', 'BufNewFile' },
     dependencies = {
-      'folke/neodev.nvim',
-      'mason.nvim',
-      'mason-lspconfig.nvim',
+      'williamboman/mason.nvim',
+      'williamboman/mason-lspconfig.nvim',
       'hrsh7th/cmp-nvim-lsp',
+      'b0o/SchemaStore.nvim',
     },
     config = function()
-      require('neodev').setup()
-      
-      local lspconfig = require('lspconfig')
-      local capabilities = require('cmp_nvim_lsp').default_capabilities()
-      
-      -- Configuration des serveurs LSP
+      -- every server advertises nvim-cmp's completion capabilities (snippets, resolve, ...)
+      vim.lsp.config('*', {
+        capabilities = require('cmp_nvim_lsp').default_capabilities(),
+      })
+
+      -- Configuration des serveurs LSP (merged on top of nvim-lspconfig's defaults)
       local servers = {
         lua_ls = {
           settings = {
             Lua = {
+              completion = { callSnippet = 'Replace' },
               diagnostics = { globals = { 'vim' } },
               workspace = { checkThirdParty = false },
               telemetry = { enable = false },
             },
           },
-        },
-        clangd = {
-          cmd = { "clangd" },
-          filetypes = { "c", "cpp", "objc", "objcpp", "cuda", "proto" },
-          root_dir = lspconfig.util.root_pattern(
-            '.clangd',
-            '.clang-tidy',
-            '.clang-format',
-            'compile_commands.json',
-            'compile_flags.txt',
-            'configure.ac',
-            '.git'
-          ),
-          settings = {
-            clangd = {
-              checkUpdates = true,
-              fallbackFlags = { "-std=c++17" }
-            }
-          }
         },
         pyright = {
           settings = {
@@ -274,42 +277,73 @@ return {
             'typescript',
           },
         },
+        jsonls = {
+          before_init = function(_, config)
+            config.settings.json.schemas = require('schemastore').json.schemas()
+          end,
+          settings = { json = { validate = { enable = true } } },
+        },
+        yamlls = {
+          before_init = function(_, config)
+            config.settings.yaml.schemas = require('schemastore').yaml.schemas()
+          end,
+          settings = {
+            yaml = {
+              schemaStore = { enable = false, url = '' },
+            },
+          },
+        },
       }
-      
-      local on_attach = function(client, bufnr)
-        local opts = { buffer = bufnr, noremap = true, silent = true }
-        vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
-        vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
-        vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
-        vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
-        vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
-        vim.keymap.set('n', '<C-k>', vim.lsp.buf.signature_help, opts)
-        vim.keymap.set('n', '<space>D', vim.lsp.buf.type_definition, opts)
-        vim.keymap.set('n', '<space>rn', vim.lsp.buf.rename, opts)
-        vim.keymap.set('n', '<space>ca', vim.lsp.buf.code_action, opts)
-        vim.keymap.set('n', '<space>f', function()
-          local ok, conform = pcall(require, 'conform')
-          if ok then
-            conform.format({ async = true, lsp_fallback = true })
-            return
-          end
 
-          vim.lsp.buf.format({ async = true })
-        end, opts)
-        
-        vim.keymap.set('n', '<leader>h', function()
-          vim.lsp.inlay_hint.enable(0, not vim.lsp.inlay_hint.is_enabled(0))
-        end, opts)
-        
-        vim.keymap.set('n', '<space>e', vim.diagnostic.open_float, opts)
-        vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, opts)
-        vim.keymap.set('n', ']d', vim.diagnostic.goto_next, opts)
-        vim.keymap.set('n', '<space>q', vim.diagnostic.setloclist, opts)
+      for name, config in pairs(servers) do
+        vim.lsp.config(name, config)
       end
-      
+
+      vim.api.nvim_create_autocmd('LspAttach', {
+        group = vim.api.nvim_create_augroup('lsp_attach_keymaps', { clear = true }),
+        callback = function(args)
+          local opts = { buffer = args.buf, noremap = true, silent = true }
+          vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
+          vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
+          vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
+          vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
+          vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
+          vim.keymap.set({ 'n', 'i' }, '<C-k>', vim.lsp.buf.signature_help, opts)
+          vim.keymap.set('n', '<space>D', vim.lsp.buf.type_definition, opts)
+          vim.keymap.set('n', '<space>rn', vim.lsp.buf.rename, opts)
+          vim.keymap.set('n', '<space>ca', vim.lsp.buf.code_action, opts)
+          vim.keymap.set('n', '<space>f', function()
+            local ok, conform = pcall(require, 'conform')
+            if ok then
+              conform.format({ async = true, lsp_fallback = true })
+              return
+            end
+
+            vim.lsp.buf.format({ async = true })
+          end, opts)
+
+          vim.keymap.set('n', '<leader>h', function()
+            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 }), { bufnr = 0 })
+          end, opts)
+
+          vim.keymap.set('n', '<space>e', vim.diagnostic.open_float, opts)
+          vim.keymap.set('n', '[d', function() vim.diagnostic.jump({ count = -1, float = true }) end, opts)
+          vim.keymap.set('n', ']d', function() vim.diagnostic.jump({ count = 1, float = true }) end, opts)
+          vim.keymap.set('n', '<space>q', vim.diagnostic.setloclist, opts)
+        end,
+      })
+
+      local signs = { Error = "\u{f057}", Warn = "\u{f071}", Hint = "💡", Info = "\u{f05a}" }
       vim.diagnostic.config({
         virtual_text = true,
-        signs = true,
+        signs = {
+          text = {
+            [vim.diagnostic.severity.ERROR] = signs.Error,
+            [vim.diagnostic.severity.WARN] = signs.Warn,
+            [vim.diagnostic.severity.HINT] = signs.Hint,
+            [vim.diagnostic.severity.INFO] = signs.Info,
+          },
+        },
         update_in_insert = false,
         underline = true,
         severity_sort = true,
@@ -317,17 +351,37 @@ return {
           focusable = false,
           style = 'minimal',
           border = 'rounded',
-          source = 'always',
+          source = true,
           header = '',
           prefix = '',
         },
       })
-      
-      local signs = { Error = "", Warn = "", Hint = "💡", Info = "" }
-      for type, icon in pairs(signs) do
-        local hl = "DiagnosticSign" .. type
-        vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
-      end
+
+      -- installs these servers and enables every server mason has installed
+      require('mason-lspconfig').setup({
+        ensure_installed = {
+          'lua_ls',
+          'clangd',
+          'pyright',
+          'ts_ls',
+          'html',
+          'cssls',
+          'eslint',
+          'tailwindcss',
+          'emmet_ls',
+          'rust_analyzer',
+          'gopls',
+          'marksman',
+          'jsonls',
+          'yamlls',
+          'bashls',
+          'taplo',
+        },
+        automatic_enable = {
+          -- broken mason install (ModuleNotFoundError) and redundant with pyright
+          exclude = { 'jedi_language_server' },
+        },
+      })
     end
   },
 --   {
