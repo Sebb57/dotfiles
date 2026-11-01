@@ -5,7 +5,13 @@ return {
     -- Optional: See `:h nvim-surround.configuration` and `:h nvim-surround.setup` for details
     config = function()
         require("nvim-surround").setup({
-            -- Put your configuration here
+            -- Pas d'espace à l'intérieur avec les caractères ouvrants : 1+1 -> (1+1)
+            surrounds = {
+                ["("] = { add = { "(", ")" } },
+                ["["] = { add = { "[", "]" } },
+                ["{"] = { add = { "{", "}" } },
+                ["<"] = { add = { "<", ">" } },
+            },
         })
     end
 }
