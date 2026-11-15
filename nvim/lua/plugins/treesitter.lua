@@ -9,7 +9,7 @@ return {
     config = function()
       local ts = require('nvim-treesitter')
 
-      ts.install({
+      local parsers = {
         "c",
         "cpp",
         "css",
@@ -35,7 +35,12 @@ return {
         "graphql",
         "haskell",
         "make",
-      })
+        "svelte",
+      }
+      -- Lean has no parser in nvim-treesitter: lean.nvim brings its own syntax + semantic tokens
+
+      vim.g.treesitter_parsers = parsers -- read by core/bootstrap.lua (install.sh)
+      ts.install(parsers)
 
       local function start(buf, lang)
         if not vim.api.nvim_buf_is_valid(buf) or not pcall(vim.treesitter.start, buf, lang) then
