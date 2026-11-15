@@ -36,6 +36,21 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 --clipboard
 vim.opt.clipboard:append("unnamedplus")
 
+-- compose files are plain `yaml` by default, which never starts
+-- docker_compose_language_service (yamlls still attaches: it knows this filetype)
+vim.filetype.add({
+  filename = {
+    ["docker-compose.yml"] = "yaml.docker-compose",
+    ["docker-compose.yaml"] = "yaml.docker-compose",
+    ["compose.yml"] = "yaml.docker-compose",
+    ["compose.yaml"] = "yaml.docker-compose",
+  },
+  pattern = {
+    [".*/docker%-compose%.[%w_-]+%.ya?ml"] = "yaml.docker-compose",
+    [".*/compose%.[%w_-]+%.ya?ml"] = "yaml.docker-compose",
+  },
+})
+
 vim.api.nvim_create_autocmd("FileType", {
   pattern = {
     "javascript",
@@ -68,9 +83,10 @@ vim.api.nvim_create_autocmd("FileType", {
 -- })
 
 -- EPITECH HEADERS
+-- no `syntax on` here: nvim enables it by itself after init.lua, and running it this early
+-- makes the runtime ftplugins (lua, markdown, ...) read the file given on the command line
+-- before lazy.nvim exists, so BufReadPre never loads the LSP/formatter plugins for it
 vim.cmd([[
-syntax on
-
 set autoindent
 set expandtab
 set softtabstop=4

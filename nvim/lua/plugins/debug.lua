@@ -41,8 +41,7 @@ return {
       local dap = require("dap")
       local dapui = require("dapui")
 
-      require("mason").setup()
-
+      -- mason itself is set up by lazy (dependency above, opts in lsp-config.lua)
       require("mason-nvim-dap").setup({
         ensure_installed = {
           "python",   -- debugpy

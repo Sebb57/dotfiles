@@ -299,6 +299,12 @@ return {
         vim.lsp.config(name, config)
       end
 
+      -- servers that mason does not manage: enabled only when the toolchain provides them
+      --   hls -> ghcup install hls   (Lean is handled by lean.nvim, see plugins/lean.lua)
+      if vim.fn.executable('haskell-language-server-wrapper') == 1 then
+        vim.lsp.enable('hls')
+      end
+
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('lsp_attach_keymaps', { clear = true }),
         callback = function(args)
@@ -315,7 +321,7 @@ return {
           vim.keymap.set('n', '<space>f', function()
             local ok, conform = pcall(require, 'conform')
             if ok then
-              conform.format({ async = true, lsp_fallback = true })
+              conform.format({ async = true, lsp_format = 'fallback' })
               return
             end
 
@@ -376,10 +382,17 @@ return {
           'yamlls',
           'bashls',
           'taplo',
+          'dockerls',
+          'docker_compose_language_service',
+          'svelte',
         },
         automatic_enable = {
-          -- broken mason install (ModuleNotFoundError) and redundant with pyright
-          exclude = { 'jedi_language_server' },
+          exclude = {
+            -- broken mason install (ModuleNotFoundError) and redundant with pyright
+            'jedi_language_server',
+            -- installed as a formatter for conform: no need for a second client on lua buffers
+            'stylua',
+          },
         },
       })
     end
