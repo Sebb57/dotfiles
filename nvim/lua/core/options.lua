@@ -1,5 +1,7 @@
 -- mapleader
 vim.g.mapleader = " "
+-- <LocalLeader> is used by filetype plugins (lean.nvim: ,i infoview ,r restart file ...)
+vim.g.maplocalleader = ","
 
 -- INDENTS
 vim.opt.smartindent = true
