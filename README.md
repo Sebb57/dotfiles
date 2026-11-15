@@ -2,14 +2,18 @@
 
 these are my dotfiles, feel free to use/improve them !
 
-## nvim
+## nvim (`wsl` branch)
 
-`nvim/install.sh` installs everything the Neovim config needs (Arch, Fedora, Debian/Ubuntu),
-links it to `~/.config/nvim` and provisions plugins, treesitter parsers and language servers:
+This branch is the Neovim config adapted to Ubuntu under WSL: same config as `main`, with the
+Windows clipboard (win32yank) and an install script for Ubuntu.
+
+`nvim/install.sh` installs everything the config needs, links it to `~/.config/nvim` and
+provisions plugins, treesitter parsers and language servers:
 
 ```sh
-git clone https://github.com/Sebb57/dotfiles ~/dotfiles
+git clone -b wsl https://github.com/Sebb57/dotfiles ~/dotfiles
 ~/dotfiles/nvim/install.sh        # --help for the options
 ```
 
-On Ubuntu under WSL, use the `wsl` branch instead.
+Clone it inside WSL (`~/...`), not on the Windows drive (`/mnt/c/...`). For the icons, install a
+Nerd Font on Windows and select it in Windows Terminal.

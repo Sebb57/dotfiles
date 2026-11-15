@@ -34,6 +34,27 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 })
 
 --clipboard
+-- WSL: use the Windows clipboard. win32yank.exe (installed by install.sh) is fast and keeps
+-- accents intact; clip.exe/powershell.exe exist on every Windows but are slower and clip.exe
+-- mangles non-ASCII text
+if vim.fn.executable("win32yank.exe") == 1 then
+  vim.g.clipboard = {
+    name = "win32yank",
+    copy = { ["+"] = "win32yank.exe -i --crlf", ["*"] = "win32yank.exe -i --crlf" },
+    paste = { ["+"] = "win32yank.exe -o --lf", ["*"] = "win32yank.exe -o --lf" },
+    cache_enabled = 0,
+  }
+elseif vim.fn.executable("clip.exe") == 1 and vim.fn.executable("powershell.exe") == 1 then
+  -- :help clipboard-wsl
+  local paste =
+    'powershell.exe -NoLogo -NoProfile -c [Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))'
+  vim.g.clipboard = {
+    name = "WslClipboard",
+    copy = { ["+"] = "clip.exe", ["*"] = "clip.exe" },
+    paste = { ["+"] = paste, ["*"] = paste },
+    cache_enabled = 0,
+  }
+end
 vim.opt.clipboard:append("unnamedplus")
 
 -- compose files are plain `yaml` by default, which never starts

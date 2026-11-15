@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 #
-# Installs everything this Neovim config needs, then provisions it.
+# Installs everything this Neovim config needs on Ubuntu under WSL, then provisions it.
+# (`wsl` branch: on a native Linux desktop, use the script of the `main` branch.)
 #
-#   ./install.sh [--no-link] [--no-font] [--no-lean] [--no-provision]
+#   ./install.sh [--no-link] [--no-lean] [--no-provision]
 #
-# Supported: Arch, Fedora, Debian (and their derivatives: Manjaro, Ubuntu, Mint...).
+# Supported: Ubuntu on WSL 2 (Debian on WSL works the same way).
 # Safe to run again: whatever is already there and recent enough is left alone.
 #
 # What the config needs and why:
@@ -17,11 +18,13 @@
 #   go                        mason: gopls, delve
 #   git, curl, unzip, tar...  lazy.nvim and mason downloads
 #   ripgrep, fd               telescope
-#   wl-clipboard, xclip       system clipboard (clipboard=unnamedplus)
+#   win32yank.exe             Windows clipboard (clipboard=unnamedplus), see lua/core/options.lua
+#   wslu (wslview)            `gx` opens links and files with the Windows default application
 #   xxd                       :Bin (hex view)
 #   ICU library               marksman (markdown language server) is a .NET binary
 #   elan                      Lean 4 toolchain: `lake serve` is the Lean language server
-#   a Nerd Font               icons (lualine, neo-tree, alpha, diagnostics)
+#   a Nerd Font               icons (lualine, neo-tree, alpha, diagnostics): to install on the
+#                             Windows side, the terminal is a Windows application
 
 set -euo pipefail
 
@@ -31,11 +34,10 @@ MIN_NODE=20.0.0
 MIN_GO=1.21.0   # first release able to fetch the toolchain a module asks for
 MOVELINE_RUST=1.83.0 # keep in sync with lua/plugins/moveline.lua
 
-LINK=1 FONT=1 LEAN=1 PROVISION=1
+LINK=1 LEAN=1 PROVISION=1
 for arg in "$@"; do
     case "$arg" in
         --no-link) LINK=0 ;;
-        --no-font) FONT=0 ;;
         --no-lean) LEAN=0 ;;
         --no-provision) PROVISION=0 ;;
         -h | --help)
@@ -109,46 +111,20 @@ export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.elan/bin:/usr/local/go/bin
 DISTRO=
 for id in ${ID:-} ${ID_LIKE:-}; do
     case "$id" in
-        arch | archlinux) DISTRO=arch ;;
-        fedora) DISTRO=fedora ;;
         debian | ubuntu) DISTRO=debian ;;
     esac
     [ -n "$DISTRO" ] && break
 done
-[ -n "$DISTRO" ] || die "unsupported distribution: ${PRETTY_NAME:-unknown} (Arch, Fedora and Debian families only)"
+[ -n "$DISTRO" ] || die "unsupported distribution: ${PRETTY_NAME:-unknown} (this branch targets Ubuntu on WSL)"
+
+IS_WSL=0
+if [ -n "${WSL_DISTRO_NAME:-}" ] || grep -qi microsoft /proc/sys/kernel/osrelease 2> /dev/null; then
+    IS_WSL=1
+else
+    warn "this does not look like WSL: the Windows integration (clipboard, wslview) will not work"
+fi
 
 # --------------------------------------------------------- system packages ----
-
-install_packages_arch() {
-    local pkgs=(
-        neovim tree-sitter-cli
-        git curl wget unzip tar gzip xz
-        base-devel
-        nodejs npm python python-pip go
-        ripgrep fd
-        wl-clipboard xclip
-        fontconfig icu
-    )
-    # vim and tinyxxd both ship xxd: only add it when it is missing
-    have xxd || pkgs+=(tinyxxd)
-    as_root pacman -S --needed --noconfirm "${pkgs[@]}" ||
-        die "pacman failed: if the package databases are out of date, run 'sudo pacman -Syu' first"
-}
-
-install_packages_fedora() {
-    local pkgs=(
-        neovim tree-sitter-cli
-        git wget unzip tar gzip xz
-        gcc gcc-c++ make
-        nodejs npm python3 python3-pip golang
-        ripgrep fd-find
-        wl-clipboard xclip
-        fontconfig libicu /usr/bin/xxd
-    )
-    # minimal installs ship curl-minimal, which conflicts with curl
-    have curl || pkgs+=(curl)
-    as_root dnf install -y "${pkgs[@]}"
-}
 
 # version apt would install for a package, empty if there is none
 apt_candidate() {
@@ -164,8 +140,7 @@ install_packages_debian() {
         build-essential
         python3 python3-pip python3-venv
         ripgrep fd-find
-        wl-clipboard xclip
-        fontconfig xxd
+        xxd
     )
 
     # the ICU package is named after its version (libicu72, libicu76...)
@@ -226,7 +201,6 @@ install_tree_sitter_upstream() {
 }
 
 install_node_upstream() {
-    [ "$DISTRO" = debian ] || die "node >= $MIN_NODE is required, please install it and run this script again"
     info "installing Node.js LTS from NodeSource"
     fetch -o "$TMP/nodesource.sh" https://deb.nodesource.com/setup_lts.x
     as_root bash "$TMP/nodesource.sh"
@@ -256,13 +230,9 @@ install_rust() {
             warn "(if its build fails, alt+up/down fall back to the builtin :move)"
             return
         fi
-        if [ "$DISTRO" = arch ]; then
-            as_root pacman -S --needed --noconfirm rustup
-        else
-            info "installing rustup (in ~/.cargo)"
-            fetch -o "$TMP/rustup.sh" https://sh.rustup.rs
-            sh "$TMP/rustup.sh" -y --profile minimal --default-toolchain stable
-        fi
+        info "installing rustup (in ~/.cargo)"
+        fetch -o "$TMP/rustup.sh" https://sh.rustup.rs
+        sh "$TMP/rustup.sh" -y --profile minimal --default-toolchain stable
         hash -r
     fi
     # a default toolchain, so that plain `cargo` works too
@@ -278,22 +248,48 @@ install_elan() {
     hash -r
 }
 
-install_nerd_font() {
-    if fc-list 2> /dev/null | grep -qi 'nerd font'; then
-        info "a Nerd Font is already installed"
+# win32yank.exe is a Windows program: WSL runs it through interop, wherever it is stored
+install_win32yank() {
+    if have win32yank.exe; then
+        info "win32yank.exe already installed ($(command -v win32yank.exe))"
         return
     fi
-    if [ "$DISTRO" = arch ]; then
-        as_root pacman -S --needed --noconfirm ttf-jetbrains-mono-nerd
-    else
-        local dir="$HOME/.local/share/fonts/JetBrainsMonoNerdFont"
-        mkdir -p "$dir"
-        fetch -o "$TMP/font.tar.xz" \
-            https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz
-        tar -C "$dir" -xJf "$TMP/font.tar.xz"
-        fc-cache -f "$dir" > /dev/null 2>&1 || true
+    if [ "$NVIM_ARCH" != x86_64 ]; then
+        warn "no win32yank build for $(uname -m): the clipboard falls back to clip.exe/powershell.exe"
+        return
     fi
-    info "installed JetBrainsMono Nerd Font: select it in your terminal to get the icons"
+    fetch -o "$TMP/win32yank.zip" \
+        https://github.com/equalsraf/win32yank/releases/latest/download/win32yank-x64.zip
+    unzip -q -o "$TMP/win32yank.zip" win32yank.exe -d "$TMP"
+    as_root install -m 0755 "$TMP/win32yank.exe" /usr/local/bin/win32yank.exe
+    info "installed /usr/local/bin/win32yank.exe"
+}
+
+install_wslu() {
+    if have wslview; then
+        info "wslview already installed"
+        return
+    fi
+    # not packaged on every Ubuntu release; nvim falls back to explorer.exe without it
+    if as_root apt-get install -y --no-install-recommends wslu > /dev/null 2>&1; then
+        info "installed wslu (wslview)"
+    else
+        warn "wslu is not available on this release: links open with explorer.exe instead"
+    fi
+}
+
+check_wsl_environment() {
+    local tool path
+    # a Windows node/npm found through the Windows PATH breaks every npm-based mason package
+    for tool in node npm; do
+        path="$(command -v "$tool" || true)"
+        case "$path" in
+            /mnt/*) warn "$tool resolves to the Windows one ($path): the Linux one must come first in PATH" ;;
+        esac
+    done
+    case "$CONFIG_DIR" in
+        /mnt/*) warn "this repository is on the Windows filesystem ($CONFIG_DIR): clone it inside WSL (~/...), file access is much faster there" ;;
+    esac
 }
 
 # ------------------------------------------------------------------ config ----
@@ -359,9 +355,11 @@ if [ "$LEAN" -eq 1 ]; then
     info "$(lake --version 2> /dev/null || echo 'lake not found')"
 fi
 
-if [ "$FONT" -eq 1 ]; then
-    step "Nerd Font"
-    install_nerd_font
+step "Windows integration (clipboard, links)"
+install_win32yank
+install_wslu
+if [ "$IS_WSL" -eq 1 ]; then
+    check_wsl_environment
 fi
 
 if [ "$LINK" -eq 1 ]; then
@@ -376,3 +374,5 @@ fi
 step "Done"
 info "Restart your shell so that ~/.cargo/bin and ~/.elan/bin are on your PATH, then run nvim."
 info ":checkhealth, :Mason and :Lazy show the state of everything installed here."
+info "Icons: install a Nerd Font on Windows (https://www.nerdfonts.com, e.g. JetBrainsMono) and"
+info "select it in Windows Terminal: Settings > Profiles > Ubuntu > Appearance > Font face."
