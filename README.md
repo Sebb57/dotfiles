@@ -8,7 +8,7 @@ these are my dotfiles, feel free to use/improve them !
 links it to `~/.config/nvim` and provisions plugins, treesitter parsers and language servers:
 
 ```sh
-git clone https://github.com/DoussangSebastien/dotfiles ~/dotfiles
+git clone https://github.com/Sebb57/dotfiles ~/dotfiles
 ~/dotfiles/nvim/install.sh        # --help for the options
 ```
 
