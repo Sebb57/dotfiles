@@ -17,13 +17,15 @@ On Ubuntu under WSL, use the `wsl` branch instead.
 ## hyprland, waybar, rofi, dunst, wlogout
 
 The Hyprland config is in Lua (Hyprland >= 0.57): `hypr/hyprland.lua` loads the modules in `hypr/conf/`.
-Link the folders into `~/.config` so edits here apply directly:
+`setup.sh` links the folders into `~/.config` so edits here apply directly
+(existing configs are moved to `<name>.bak.<date>`, safe to run again):
 
 ```sh
-for d in hypr waybar rofi dunst wlogout; do ln -s ~/dotfiles/$d ~/.config/$d; done
+~/dotfiles/setup.sh               # hypr waybar nvim rofi dunst wlogout
+~/dotfiles/setup.sh -n hypr       # dry run, only some folders
 ```
 
-### HUD (branch `experimentation`)
+### HUD
 
 Old computer theme matched to the wallpaper: waybar as the light case, the panels as the dark screen.
 Small floating panels run in kitty (python stdlib TUIs, in `hypr/hud/`):
