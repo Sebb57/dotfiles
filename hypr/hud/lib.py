@@ -1,9 +1,4 @@
-"""Tiny terminal UI toolkit shared by the HUD panels (python stdlib only).
-
-Raw terminal + alternate screen, a cell buffer flushed by diff (no flicker,
-and "holes" so a kitty image can live under the UI), key parsing, and a few
-drawing helpers. Colors come from ../palette.css.
-"""
+"""Tiny terminal UI toolkit shared by the HUD panels (stdlib only)."""
 
 import os
 import re
@@ -17,8 +12,7 @@ import threading
 import time
 import tty
 
-# ── theme ────────────────────────────────────────────────────────────────────
-# Colors come from ../palette.css (shared with waybar and Hyprland).
+# theme (colors from ../palette.css)
 
 PALETTE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "palette.css")
 
@@ -138,7 +132,7 @@ def fmt_duration(seconds):
     return f"{h}:{m:02}:{s:02}" if h else f"{m:02}:{s:02}"
 
 
-# ── processes ────────────────────────────────────────────────────────────────
+# processes
 
 
 def run(cmd, timeout=3):
@@ -250,7 +244,7 @@ class Task:
         return self.status
 
 
-# ── keys ─────────────────────────────────────────────────────────────────────
+# keys
 
 _SEQ = {
     "[A": "up", "[B": "down", "[C": "right", "[D": "left",
@@ -292,7 +286,7 @@ def parse_keys(data):
     return [k for k in keys if k]
 
 
-# ── screen ───────────────────────────────────────────────────────────────────
+# screen
 
 
 class Screen:
@@ -408,7 +402,7 @@ class Screen:
             sys.stdout.flush()
 
 
-# ── app ──────────────────────────────────────────────────────────────────────
+# app
 
 
 class Page:

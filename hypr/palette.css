@@ -1,21 +1,12 @@
-/* Desktop palette — single source of truth.
- *
- * GENERATED from the wallpaper (Balcony Girl.png)
- * by Scripts/palette.py, run by wallpaper.sh: edit the mapping there.
- *
- * Read by: waybar (style.css @import), the HUD panels (hud/lib.py),
- * the HUD kitty windows (hud/hud) and the HUD window borders (conf/hud.lua).
- *
- * Theme: old computer — light case (waybar), dark screen (HUD panels).
- */
+/* generated from Balcony Girl.png by Scripts/palette.py, used by waybar and the HUD */
 
-/* case: the light plastic (waybar) */
+/* case (waybar) */
 @define-color case      #e9decc;
 @define-color case_dark #b9b1a4;
 @define-color ink       #101217;
 @define-color ink_dim   #625f5a;
 
-/* screen: the dark CRT (HUD panels) */
+/* screen (HUD panels) */
 @define-color screen    #191c24;
 @define-color text      #e9decc;
 @define-color text_dim  #8b8780;
@@ -23,12 +14,12 @@
 @define-color accent    #c9b196;
 @define-color alt       #dbc7a5;
 
-/* states on the screen (dark background) */
+/* states on the screen */
 @define-color ok        #8fc45a;
 @define-color warn      #e8913a;
 @define-color crit      #e5533d;
 
-/* the same states, readable on the case */
+/* states on the case */
 @define-color ok_ink    #48622d;
 @define-color warn_ink  #8b5723;
 @define-color crit_ink  #ac3e2e;

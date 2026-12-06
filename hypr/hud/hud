@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Toggle a HUD panel in its own floating kitty window.
-#   hud music          now playing on top, real cava below (SUPER + M)
-#   hud utils [page]   utilities (SUPER + U), page: sys top net bt ctrl cal power
-# Running it again while the panel is open closes it.
-#
-# Colors: ../palette.css   window sizes: ../conf/hud.lua   font: ./kitty.conf
+# Toggle a HUD panel: hud music | hud utils [sys|top|net|bt|ctrl|cal|power]
 set -u
 
 dir="$(dirname "$(readlink -f "$0")")"
@@ -28,7 +23,7 @@ if pkill -f -- "--class $class( |\$)"; then
   exit 0
 fi
 
-# palette color by name (fallback if missing)
+# palette color by name
 col() {
   local c
   c=$(sed -nE "s/^@define-color[[:space:]]+$1[[:space:]]+(#[0-9a-fA-F]{6}).*/\1/p" "$palette" 2>/dev/null | head -1)
@@ -47,7 +42,7 @@ light=$(col case '#d8cbae')
 light_dark=$(col case_dark '#b2a487')
 ink=$(col ink '#15130f')
 
-# terminal colors: the panels draw in truecolor, the 16 ANSI colors theme htop / nmtui
+# ANSI colors for htop / nmtui
 kitty_cmd=(
   kitty --config "$dir/kitty.conf" --class "$class" --title "$class"
   -o "background=$screen" -o "foreground=$text" -o "cursor=$accent"
@@ -66,7 +61,7 @@ kitty_cmd=(
 mkdir -p "$cache"
 
 if [ "$panel" = music ]; then
-  # cava with the palette as gradient
+  # cava
   cat >"$cache/cava.conf" <<EOF
 [general]
 framerate = 60
@@ -91,7 +86,7 @@ gradient_color_3 = '$alt'
 noise_reduction = 77
 EOF
 
-  # two panes: player on top (focused), cava below (40% of the height)
+  # player on top, cava below
   cat >"$cache/music.session" <<EOF
 layout splits
 launch --title now-playing --env HUD_PANEL=music python3 $dir/music.py

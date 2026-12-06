@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""Generate ../palette.css from the wallpaper colors (pywal), like hyprlock's accent.
-
-Called by wallpaper.sh after `wal -i`. Keeps the "old computer" layout:
-a light case (waybar) with dark ink, a dark screen (HUD panels) with light
-text, and forces every pair to stay readable (WCAG contrast) whatever the
-wallpaper is.
-
-usage: palette.py [colors.json]     (default ~/.cache/wal/colors.json)
-"""
+"""Generate ../palette.css from the pywal colors with readable contrast (run by wallpaper.sh)."""
 
 import colorsys
 import json
@@ -18,11 +10,11 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "palette.css")
 SRC = os.path.expanduser("~/.cache/wal/colors.json")
 
-# state colors keep their meaning (green / orange / red) on any wallpaper
+# state colors keep their meaning on any wallpaper
 OK, WARN, CRIT = "#8fc45a", "#e8913a", "#e5533d"
 
 
-# ── color helpers ────────────────────────────────────────────────────────────
+# color helpers
 
 def rgb(h):
     h = h.lstrip("#")
@@ -65,19 +57,19 @@ def saturation(c):
     return colorsys.rgb_to_hls(*rgb(c))[2]
 
 
-# ── mapping ──────────────────────────────────────────────────────────────────
+# mapping
 
 def build(wal):
     special, colors = wal["special"], wal["colors"]
     bg, fg = special["background"], special["foreground"]
 
-    # the case: the light wallpaper tone, made clearly light
+    # case: light tone (waybar)
     case = fg if luminance(fg) > 0.45 else readable(fg, "#000000", 12)
     ink = readable(mix(bg, "#000000", 0.35), case, 10)
     case_dark = mix(case, ink, 0.22)
     ink_dim = readable(mix(ink, case, 0.4), case, 4.5)
 
-    # the screen: the dark wallpaper tone
+    # screen: dark tone (HUD panels)
     screen = bg
     while luminance(screen) > 0.03:
         screen = mix(screen, "#000000", 0.15)
@@ -85,12 +77,12 @@ def build(wal):
     text_dim = readable(mix(text, screen, 0.45), screen, 4.5)
     rule = mix(screen, text, 0.22)
 
-    # accent = color4, like hyprlock; alt = the most colorful other tone
+    # accent = color4 like hyprlock, alt = most colorful other tone
     accent = readable(colors["color4"], screen, 5)
     others = [colors[f"color{i}"] for i in (1, 2, 3, 5, 6)]
     alt_src = max(others, key=lambda c: (saturation(c), luminance(c)))
     alt = readable(alt_src, screen, 4.5)
-    # the clock is accent on ink: keep it readable there too
+    # the clock is accent on ink
     accent = readable(accent, ink, 5)
 
     return {
@@ -102,24 +94,15 @@ def build(wal):
     }
 
 
-TEMPLATE = """/* Desktop palette — single source of truth.
- *
- * GENERATED from the wallpaper ({wallpaper})
- * by Scripts/palette.py, run by wallpaper.sh: edit the mapping there.
- *
- * Read by: waybar (style.css @import), the HUD panels (hud/lib.py),
- * the HUD kitty windows (hud/hud) and the HUD window borders (conf/hud.lua).
- *
- * Theme: old computer — light case (waybar), dark screen (HUD panels).
- */
+TEMPLATE = """/* generated from {wallpaper} by Scripts/palette.py, used by waybar and the HUD */
 
-/* case: the light plastic (waybar) */
+/* case (waybar) */
 @define-color case      {case};
 @define-color case_dark {case_dark};
 @define-color ink       {ink};
 @define-color ink_dim   {ink_dim};
 
-/* screen: the dark CRT (HUD panels) */
+/* screen (HUD panels) */
 @define-color screen    {screen};
 @define-color text      {text};
 @define-color text_dim  {text_dim};
@@ -127,12 +110,12 @@ TEMPLATE = """/* Desktop palette — single source of truth.
 @define-color accent    {accent};
 @define-color alt       {alt};
 
-/* states on the screen (dark background) */
+/* states on the screen */
 @define-color ok        {ok};
 @define-color warn      {warn};
 @define-color crit      {crit};
 
-/* the same states, readable on the case */
+/* states on the case */
 @define-color ok_ink    {ok_ink};
 @define-color warn_ink  {warn_ink};
 @define-color crit_ink  {crit_ink};

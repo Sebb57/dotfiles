@@ -1,6 +1,6 @@
 #!/bin/bash
 
-wallpapers_dir="$HOME/wallpapers/"
+wallpapers_dir="$HOME/wallpapers"
 hyprlock_config="$HOME/.config/hypr/hyprlock.conf"
 hyprpaper_config="$HOME/.config/hypr/hyprpaper.conf"
 wlogout_css="$HOME/.config/wlogout/style.css"

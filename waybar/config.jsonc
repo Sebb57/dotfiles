@@ -1,6 +1,4 @@
-// Beige computer bar. Colors: ~/.config/hypr/palette.css  (imported by style.css)
-// Sizes: height / margins below, font size at the top of style.css.
-// Clicks open the HUD panels (~/.config/hypr/hud/hud): utils pages and the music panel.
+// colors: ~/.config/hypr/palette.css, clicks open the HUD panels (~/.config/hypr/hud/hud)
 {
   "layer": "top",
   "position": "top",
@@ -17,7 +15,6 @@
 
   "hyprland/workspaces": {
     "format": "{icon}",
-    "persistent-workspaces": { "*": 5 },
     "format-icons": {
       "1": "01", "2": "02", "3": "03", "4": "04", "5": "05",
       "6": "06", "7": "07", "8": "08", "9": "09", "10": "10"

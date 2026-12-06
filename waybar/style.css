@@ -1,9 +1,6 @@
-/* Beige computer bar: beige plastic, black ink, LCD-style clock.
- * Colors come from the shared palette, sizes are right below. */
-
 @import "../hypr/palette.css";
 
-/* ── sizes ─────────────────────────────────────────────────────────────── */
+/* sizes */
 
 * {
   font-family: "FiraCode Nerd Font", monospace;
@@ -15,7 +12,7 @@
   box-shadow: none;
 }
 
-/* ── bar ───────────────────────────────────────────────────────────────── */
+/* bar */
 
 window#waybar {
   background: @case;
@@ -33,7 +30,7 @@ tooltip label {
   padding: 4px 6px;
 }
 
-/* every block is a segment separated by a seam */
+/* segments */
 #custom-music,
 #custom-cava,
 #cpu,
@@ -48,7 +45,7 @@ tooltip label {
   border-left: 2px solid @case_dark;
 }
 
-/* ── workspaces: numbered slots, the active one inverted ────────────────── */
+/* workspaces */
 
 #workspaces {
   padding: 0 6px;
@@ -60,11 +57,6 @@ tooltip label {
   color: @ink;
   background: transparent;
   border: 2px solid @ink;
-}
-
-#workspaces button.empty {
-  color: @ink_dim;
-  border-color: @case_dark;
 }
 
 #workspaces button.active {
@@ -83,7 +75,7 @@ tooltip label {
   background: @case_dark;
 }
 
-/* ── music ─────────────────────────────────────────────────────────────── */
+/* music */
 
 #custom-music.paused,
 #custom-music.stopped {
@@ -95,7 +87,7 @@ tooltip label {
   padding-left: 0;
 }
 
-/* ── clock: black LCD block in the middle ───────────────────────────────── */
+/* clock */
 
 #clock {
   padding: 0 18px;
@@ -104,7 +96,7 @@ tooltip label {
   color: @accent;
 }
 
-/* ── states ────────────────────────────────────────────────────────────── */
+/* states */
 
 #cpu.warning,
 #memory.warning,

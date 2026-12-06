@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""SYS//UTILS — keyboard driven utility panel (SUPER + U).
-
-usage: utils.py [sys|top|net|bt|ctrl|cal|power]
-"""
+"""Utils panel (SUPER + U): utils.py [sys|top|net|bt|ctrl|cal|power]"""
 
 import calendar
 import datetime
@@ -22,7 +19,7 @@ from lib import (  # noqa: E402
 HERE = os.path.dirname(os.path.realpath(__file__))
 HUD = os.path.join(HERE, "hud")
 
-# nmtui theme (ANSI names map to the palette through the HUD kitty colors)
+# nmtui theme
 NEWT_COLORS = (
     "root=lightgray,black;border=brown,black;window=lightgray,black;shadow=black,black;"
     "title=yellow,black;button=black,lightgray;actbutton=black,yellow;"
@@ -34,7 +31,7 @@ NEWT_COLORS = (
 )
 
 
-# ── shared chrome ────────────────────────────────────────────────────────────
+# shared chrome
 
 
 class Panel(Page):
@@ -97,7 +94,7 @@ class ListMixin:
         return True
 
 
-# ── menu ─────────────────────────────────────────────────────────────────────
+# menu
 
 
 class MenuPage(Panel, ListMixin):
@@ -235,7 +232,7 @@ def open_page(app, name):
         app.switch(PAGES[name](app))
 
 
-# ── SYS ──────────────────────────────────────────────────────────────────────
+# SYS
 
 
 class SysPage(Panel):
@@ -335,7 +332,7 @@ class SysPage(Panel):
         scr.put(x, yy, clip(f"UP {fmt_hm(d['uptime'])}   LOAD {l1:.2f} {l5:.2f} {l15:.2f}   PROCS {procs}", w), S["dim"])
 
 
-# ── NET (wifi) ───────────────────────────────────────────────────────────────
+# NET (wifi)
 
 
 def _nm_split(line, n):
@@ -480,7 +477,7 @@ class NetPage(Panel, ListMixin):
             scr.put(x + w - 22, py, "[↵] ok  [esc] cancel", S["dim"])
 
 
-# ── BT ───────────────────────────────────────────────────────────────────────
+# BT
 
 
 def _bt_devices(*filt):
@@ -579,7 +576,7 @@ class BtPage(Panel, ListMixin):
             scr.put(x + 2, y + 2, "no devices (s to scan)" if st["powered"] else "bluetooth is off (p)", S["dim"])
 
 
-# ── CTRL (audio + light) ─────────────────────────────────────────────────────
+# CTRL (audio + light)
 
 
 def _vol(target):
@@ -681,7 +678,7 @@ class CtrlPage(Panel, ListMixin):
                 scr.put(x + 14, yy + 1, clip(r["info"], w - 16), S["dim"])
 
 
-# ── CAL ──────────────────────────────────────────────────────────────────────
+# CAL
 
 DIGITS = {
     "0": ["███", "█ █", "█ █", "█ █", "███"], "1": [" █ ", "██ ", " █ ", " █ ", "███"],
@@ -772,7 +769,7 @@ class CalPage(Panel):
             self.month_grid(scr, x + 1 + i * 26, y + 7, yr, mo + 1)
 
 
-# ── POWER ────────────────────────────────────────────────────────────────────
+# POWER
 
 
 class PowerPage(Panel, ListMixin):

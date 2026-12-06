@@ -1,15 +1,11 @@
--- HUD panels: small floating kitty windows driven by hypr/hud/hud
---   SUPER + M   now playing (album art, controls) + cava
---   SUPER + U   utilities (sys, top, wifi, bluetooth, volume/brightness, calendar, power)
--- Same shortcut again closes the panel. Everything inside works from the keyboard.
+-- HUD panels (hud/hud): SUPER + M music, SUPER + U utils, same key closes
 
--- window sizes in pixels ("width height"); text size is in hud/kitty.conf
+-- Sizes (text size in hud/kitty.conf)
 local SIZES = {
     music = "860 520",
     utils = "940 500",
 }
 
--- distance from the screen edge for the music panel (x) and below the bar (y)
 local MUSIC_POS = "monitor_w-window_w-20 80"
 
 local hud = "~/.config/hypr/hud/hud"
@@ -21,7 +17,7 @@ end
 hl.bind(key("M"), hl.dsp.exec_cmd(hud .. " music"))
 hl.bind(key("U"), hl.dsp.exec_cmd(hud .. " utils"))
 
--- Music: media keys + SUPER + CTRL + arrows (spotify first, any player otherwise)
+-- Music
 local player = "playerctl -p spotify,%any "
 local locked = { locked = true }
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(player .. "play-pause"), locked)
@@ -35,7 +31,7 @@ hl.bind(key("CTRL + left"), hl.dsp.exec_cmd(player .. "previous"))
 hl.bind(key("CTRL + up"), hl.dsp.exec_cmd(player .. "volume 0.05+"), { repeating = true })
 hl.bind(key("CTRL + down"), hl.dsp.exec_cmd(player .. "volume 0.05-"), { repeating = true })
 
--- Colors from palette.css (shared with waybar and the panels)
+-- Colors (palette.css)
 local function palette()
     local colors = { case = "d8cbae", case_dark = "b2a487" }
     local f = io.open(os.getenv("HOME") .. "/.config/hypr/palette.css")
@@ -50,7 +46,7 @@ end
 
 local colors = palette()
 
--- Look: square, beige border, pinned on every workspace
+-- Panels
 local function panel(name, size, placement)
     local rule = {
         name = name,

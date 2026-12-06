@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""NOW PLAYING — top pane of the music panel (SUPER + M).
-
-Album art (kitty graphics, blocks elsewhere), track info, progress and
-keyboard controls through playerctl. Spotify first, any MPRIS player else.
-The visualizer is the real cava, running in the pane below (see hud/hud).
-"""
+"""Music panel (SUPER + M): art, track, controls; cava runs in the pane below."""
 
 import fcntl
 import hashlib
@@ -27,7 +22,7 @@ PLAYERS = "spotify,%any"
 SEP = "\x1f"
 FIELDS = ["playerName", "status", "artist", "title", "album", "mpris:artUrl", "mpris:length", "position", "volume"]
 KITTY = bool(os.environ.get("KITTY_WINDOW_ID")) or os.environ.get("TERM") == "xterm-kitty"
-# set by hud/hud: closing must take the whole window (cava pane included)
+# set by hud/hud, closing then takes the cava pane too
 IN_PANEL = os.environ.get("HUD_PANEL") == "music"
 
 
@@ -107,7 +102,7 @@ class MusicPage(Page):
         self.hole = None
         self.flash = ("", 0.0)
 
-    # ── input
+    # input
     def close(self):
         if IN_PANEL:
             spawn([HUD, "music"])  # same toggle as SUPER + M: closes kitty and cava
@@ -141,7 +136,7 @@ class MusicPage(Page):
         elif k in ("q", "esc"):
             self.close()
 
-    # ── lifecycle
+    # lifecycle
     def leave(self):
         self.poll.stop()
         if KITTY:
@@ -169,7 +164,7 @@ class MusicPage(Page):
                         self.art_path = path
                 threading.Thread(target=load, daemon=True).start()
 
-    # ── drawing
+    # drawing
     def draw(self, scr):
         w, h = scr.w, scr.h
         st = self.poll.value
