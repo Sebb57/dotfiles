@@ -1,42 +1,39 @@
-/* ARCH//OS — square, flat, neon on black */
+/* Beige computer bar: beige plastic, black ink, LCD-style clock.
+ * Colors come from the shared palette, sizes are right below. */
 
-@define-color bg #07080c;
-@define-color fg #b8c4d0;
-@define-color dim #56657a;
-@define-color line #1d4a5c;
-@define-color cyan #00e5ff;
-@define-color magenta #ff2e88;
-@define-color yellow #f3e600;
-@define-color green #39ff88;
-@define-color red #ff3b3b;
+@import "../hypr/palette.css";
+
+/* ── sizes ─────────────────────────────────────────────────────────────── */
 
 * {
   font-family: "FiraCode Nerd Font", monospace;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   border: none;
   border-radius: 0;
   min-height: 0;
   box-shadow: none;
 }
 
+/* ── bar ───────────────────────────────────────────────────────────────── */
+
 window#waybar {
-  background: alpha(@bg, 0.94);
-  color: @fg;
-  border-bottom: 2px solid @cyan;
+  background: @case;
+  color: @ink;
+  border: 2px solid @ink;
 }
 
 tooltip {
-  background: @bg;
-  border: 1px solid @cyan;
+  background: @screen;
+  border: 2px solid @case;
 }
 
 tooltip label {
-  color: @fg;
-  padding: 2px 4px;
+  color: @text;
+  padding: 4px 6px;
 }
 
-/* every block is a segment separated by a thin rule */
+/* every block is a segment separated by a seam */
 #custom-music,
 #custom-cava,
 #cpu,
@@ -47,125 +44,101 @@ tooltip label {
 #bluetooth,
 #network,
 #battery {
-  padding: 0 10px;
-  border-left: 1px solid @line;
+  padding: 0 14px;
+  border-left: 2px solid @case_dark;
 }
 
-#custom-logo {
-  padding: 0 12px;
-  background: @cyan;
-  color: @bg;
-  font-weight: 800;
-}
+/* ── workspaces: numbered slots, the active one inverted ────────────────── */
 
-#custom-logo:hover {
-  background: @magenta;
-}
-
-/* workspaces: numbered slots, active one inverted */
 #workspaces {
-  padding: 0 4px;
+  padding: 0 6px;
 }
 
 #workspaces button {
-  padding: 0 6px;
-  margin: 4px 1px;
-  color: @fg;
+  padding: 0 8px;
+  margin: 6px 2px;
+  color: @ink;
   background: transparent;
-  border: 1px solid @line;
+  border: 2px solid @ink;
 }
 
 #workspaces button.empty {
-  color: @dim;
-  border-color: transparent;
+  color: @ink_dim;
+  border-color: @case_dark;
 }
 
 #workspaces button.active {
-  background: @cyan;
-  color: @bg;
-  border-color: @cyan;
+  background: @ink;
+  color: @case;
+  border-color: @ink;
 }
 
 #workspaces button.urgent {
-  background: @magenta;
-  color: @bg;
-  border-color: @magenta;
+  background: @crit_ink;
+  color: @case;
+  border-color: @crit_ink;
 }
 
 #workspaces button:hover {
-  background: alpha(@cyan, 0.2);
-  color: @cyan;
+  background: @case_dark;
 }
 
-#custom-music {
-  color: @magenta;
-}
+/* ── music ─────────────────────────────────────────────────────────────── */
 
 #custom-music.paused,
 #custom-music.stopped {
-  color: @dim;
+  color: @ink_dim;
 }
 
 #custom-cava {
-  color: @cyan;
   border-left: none;
   padding-left: 0;
 }
 
+/* ── clock: black LCD block at the right end ───────────────────────────── */
+
 #clock {
-  padding: 0 14px;
-  color: @cyan;
-  border-left: 1px solid @line;
-  border-right: 1px solid @line;
+  padding: 0 18px;
+  margin: 6px 6px 6px 8px;
+  background: @ink;
+  color: @amber;
 }
+
+/* ── states ────────────────────────────────────────────────────────────── */
 
 #cpu.warning,
 #memory.warning,
-#battery.warning {
-  color: @yellow;
+#battery.warning:not(.charging) {
+  color: @warn_ink;
 }
 
 #cpu.critical,
 #memory.critical,
-#temperature.critical,
-#battery.critical:not(.charging) {
-  color: @red;
-}
-
-#battery.critical:not(.charging) {
-  animation: blink 0.8s steps(2) infinite;
+#temperature.critical {
+  color: @crit_ink;
 }
 
 #battery.charging,
 #battery.plugged {
-  color: @green;
+  color: @ok_ink;
+}
+
+#battery.critical:not(.charging) {
+  background: @crit_ink;
+  color: @case;
+  animation: blink 0.8s steps(2) infinite;
 }
 
 #pulseaudio.muted,
 #bluetooth.off,
 #bluetooth.disabled,
 #network.disconnected {
-  color: @dim;
-}
-
-#bluetooth.connected {
-  color: @cyan;
-}
-
-#custom-hud {
-  padding: 0 12px;
-  background: @magenta;
-  color: @bg;
-  font-weight: 800;
-}
-
-#custom-hud:hover {
-  background: @cyan;
+  color: @ink_dim;
 }
 
 @keyframes blink {
   to {
-    background: @red;
-    color: @bg;
+    background: @ink;
+    color: @case;
   }
 }

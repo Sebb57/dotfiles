@@ -1,0 +1,32 @@
+/* Desktop palette — single source of truth.
+ *
+ * Read by: waybar (style.css @import), the HUD panels (hud/lib.py),
+ * the HUD kitty windows (hud/hud) and the HUD window borders (conf/hud.lua).
+ * Edit a color here, then reload: SUPER + SHIFT + B (waybar), reopen a panel.
+ *
+ * Theme: old beige computer — beige plastic case, black CRT screen.
+ */
+
+/* case: the beige plastic (waybar) */
+@define-color case      #d8cbae;
+@define-color case_dark #b2a487;
+@define-color ink       #15130f;
+@define-color ink_dim   #554d3e;
+
+/* screen: the black CRT (HUD panels) */
+@define-color screen    #11100d;
+@define-color text      #ddd0b3;
+@define-color text_dim  #8c8271;
+@define-color rule      #3f392e;
+@define-color amber     #e3a93f;
+@define-color alt       #d4733a;
+
+/* states on the screen (dark background) */
+@define-color ok        #a3c46a;
+@define-color warn      #e3a93f;
+@define-color crit      #e0583e;
+
+/* the same states, readable on the beige case */
+@define-color ok_ink    #3b6320;
+@define-color warn_ink  #9a4115;
+@define-color crit_ink  #9b2219;

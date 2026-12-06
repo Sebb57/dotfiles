@@ -1,7 +1,16 @@
 -- HUD panels: small floating kitty windows driven by hypr/hud/hud
---   SUPER + M   now playing (album art, cava bars, controls)
---   SUPER + U   utilities menu (sys, top, wifi, bluetooth, volume/brightness, calendar, power)
+--   SUPER + M   now playing (album art, controls) + cava
+--   SUPER + U   utilities (sys, top, wifi, bluetooth, volume/brightness, calendar, power)
 -- Same shortcut again closes the panel. Everything inside works from the keyboard.
+
+-- window sizes in pixels ("width height"); text size is in hud/kitty.conf
+local SIZES = {
+    music = "860 520",
+    utils = "940 500",
+}
+
+-- distance from the screen edge for the music panel (x) and below the bar (y)
+local MUSIC_POS = "monitor_w-window_w-20 80"
 
 local hud = "~/.config/hypr/hud/hud"
 
@@ -26,7 +35,22 @@ hl.bind(key("CTRL + left"), hl.dsp.exec_cmd(player .. "previous"))
 hl.bind(key("CTRL + up"), hl.dsp.exec_cmd(player .. "volume 0.05+"), { repeating = true })
 hl.bind(key("CTRL + down"), hl.dsp.exec_cmd(player .. "volume 0.05-"), { repeating = true })
 
--- Look: square, neon border, pinned on every workspace
+-- Colors from palette.css (shared with waybar and the panels)
+local function palette()
+    local colors = { case = "d8cbae", case_dark = "b2a487" }
+    local f = io.open(os.getenv("HOME") .. "/.config/hypr/palette.css")
+    if f then
+        for name, hex in f:read("a"):gmatch("@define%-color%s+([%w_]+)%s+#(%x%x%x%x%x%x)") do
+            colors[name] = hex
+        end
+        f:close()
+    end
+    return colors
+end
+
+local colors = palette()
+
+-- Look: square, beige border, pinned on every workspace
 local function panel(name, size, placement)
     local rule = {
         name = name,
@@ -35,8 +59,8 @@ local function panel(name, size, placement)
         pin = true,
         size = size,
         rounding = 0,
-        border_size = 2,
-        border_color = "rgba(00e5ffee) rgba(ff2e88ee) 45deg",
+        border_size = 3,
+        border_color = "rgb(" .. colors.case .. ") rgb(" .. colors.case_dark .. ")", -- active, inactive
         animation = "popin 90%",
     }
     for k, v in pairs(placement) do
@@ -45,5 +69,5 @@ local function panel(name, size, placement)
     hl.window_rule(rule)
 end
 
-panel("hud-music", "820 400", { move = "monitor_w-window_w-20 52" })
-panel("hud-utils", "940 500", { center = true })
+panel("hud-music", SIZES.music, { move = MUSIC_POS })
+panel("hud-utils", SIZES.utils, { center = true })

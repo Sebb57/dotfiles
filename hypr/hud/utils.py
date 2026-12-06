@@ -22,14 +22,15 @@ from lib import (  # noqa: E402
 HERE = os.path.dirname(os.path.realpath(__file__))
 HUD = os.path.join(HERE, "hud")
 
+# nmtui theme (ANSI names map to the palette through the HUD kitty colors)
 NEWT_COLORS = (
-    "root=white,black;border=cyan,black;window=white,black;shadow=black,black;"
-    "title=brightcyan,black;button=black,cyan;actbutton=black,brightmagenta;"
-    "compactbutton=white,black;checkbox=white,black;actcheckbox=black,cyan;"
-    "entry=white,black;disentry=gray,black;label=white,black;listbox=white,black;"
-    "actlistbox=black,cyan;sellistbox=black,cyan;actsellistbox=black,brightmagenta;"
-    "textbox=white,black;acttextbox=black,cyan;emptyscale=,black;fullscale=,cyan;"
-    "helpline=white,black;roottext=cyan,black"
+    "root=lightgray,black;border=brown,black;window=lightgray,black;shadow=black,black;"
+    "title=yellow,black;button=black,lightgray;actbutton=black,yellow;"
+    "compactbutton=lightgray,black;checkbox=lightgray,black;actcheckbox=black,lightgray;"
+    "entry=lightgray,black;disentry=gray,black;label=lightgray,black;listbox=lightgray,black;"
+    "actlistbox=black,lightgray;sellistbox=black,lightgray;actsellistbox=black,yellow;"
+    "textbox=lightgray,black;acttextbox=black,lightgray;emptyscale=,black;fullscale=,brown;"
+    "helpline=lightgray,black;roottext=brown,black"
 )
 
 
@@ -54,7 +55,7 @@ class Panel(Page):
         end = scr.keys_hint(2, h - 2, self.hints, w - 4)
         status = self.task.current()
         if status:
-            st = S["green"] if self.task.status_ok else S["red"]
+            st = S["ok"] if self.task.status_ok else S["crit"]
             room = w - 4 - (end - 2) - 2
             if room > 8:
                 text = clip(status, room)
@@ -130,7 +131,7 @@ class MenuPage(Panel, ListMixin):
             if cx + len(label) + len(text) + 4 > x + w:
                 break
             scr.put(cx, y, label, S["dim"])
-            scr.put(cx + len(label) + 1, y, text, S["cyan"] if on else S["dim"])
+            scr.put(cx + len(label) + 1, y, text, S["accent"] if on else S["dim"])
             cx += len(label) + len(text) + 5
 
     def open(self, idx):
@@ -162,7 +163,7 @@ class MenuPage(Panel, ListMixin):
                 scr.put(x, yy, f" ▶ {i + 1}  {label:<6} {clip(desc, list_w - 15)}", S["sel"])
             else:
                 scr.put(x + 3, yy, f"{i + 1}", S["dim"])
-                scr.put(x + 6, yy, f"{label:<6}", S["cyan"])
+                scr.put(x + 6, yy, f"{label:<6}", S["accent"])
                 scr.put(x + 13, yy, clip(desc, list_w - 15), S["base"])
 
         # live dashboard on the right
@@ -191,14 +192,14 @@ class MenuPage(Panel, ListMixin):
         for i, (label, frac, text) in enumerate(rows):
             yy = y + 2 + i
             st = level(1 - frac, 0.75, 0.9) if label == "BAT" else level(frac)
-            scr.put(dx, yy, label, S["cyan"])
+            scr.put(dx, yy, label, S["accent"])
             scr.gauge(dx + 4, yy, gw, frac, st)
             scr.put(dx + 5 + gw, yy, clip(text, dw - gw - 5), S["base"])
         yy = y + 3 + len(rows)
         scr.put(dx, yy, "CPU", S["dim"])
-        scr.spark(dx + 4, yy, self.sampler.cpu_hist, dw - 4, 100, S["cyan"])
+        scr.spark(dx + 4, yy, self.sampler.cpu_hist, dw - 4, 100, S["accent"])
         scr.put(dx, yy + 1, "TMP", S["dim"])
-        scr.spark(dx + 4, yy + 1, [max(0, t - 30) for t in self.sampler.temp_hist], dw - 4, 70, S["magenta"])
+        scr.spark(dx + 4, yy + 1, [max(0, t - 30) for t in self.sampler.temp_hist], dw - 4, 70, S["alt"])
         l1, l5, l15, procs = d["load"]
         scr.put(dx, yy + 3, clip(f"UP {fmt_hm(d['uptime'])}   LOAD {l1:.2f} {l5:.2f}   PROCS {procs}", dw), S["dim"])
 
@@ -259,7 +260,7 @@ class SysPage(Panel):
         gw = max(10, w // 3)
 
         # CPU total + per core
-        scr.put(x, y, "CPU", S["cyanb"])
+        scr.put(x, y, "CPU", S["accentb"])
         scr.gauge(x + 5, y, gw, d["cpu"] / 100)
         scr.put(x + 6 + gw, y, f"{d['cpu']:5.1f}%  {d['freq']:.2f}GHz  {d['cpu_temp']:.0f}°C", S["bold"])
         scr.put(x + 6 + gw + 28, y, clip(self.sampler.model, w - gw - 34), S["dim"])
@@ -276,13 +277,13 @@ class SysPage(Panel):
             scr.put(cx + 4 + cg, cy, f"{c:3.0f}%", S["base"])
         yy = y + 2 + (len(cores) + cols - 1) // cols
         scr.put(x, yy, "hist", S["dim"])
-        scr.spark(x + 5, yy, self.sampler.cpu_hist, w - 5, 100, S["cyan"])
+        scr.spark(x + 5, yy, self.sampler.cpu_hist, w - 5, 100, S["accent"])
 
         # memory
         yy += 2
         mem = d["mem"]
         frac = mem["used"] / mem["total"]
-        scr.put(x, yy, "MEM", S["cyanb"])
+        scr.put(x, yy, "MEM", S["accentb"])
         scr.gauge(x + 5, yy, gw, frac)
         scr.put(x + 6 + gw, yy, f"{human_bytes(mem['used'])} / {human_bytes(mem['total'])}  ({frac * 100:.0f}%)", S["bold"])
         if mem["swap_total"]:
@@ -290,11 +291,11 @@ class SysPage(Panel):
             scr.put(sx, yy, f"SWP {human_bytes(mem['swap_used'])}/{human_bytes(mem['swap_total'])}", S["dim"])
         yy += 1
         scr.put(x, yy, "hist", S["dim"])
-        scr.spark(x + 5, yy, self.sampler.mem_hist, w - 5, 100, S["magenta"])
+        scr.spark(x + 5, yy, self.sampler.mem_hist, w - 5, 100, S["alt"])
 
         # temperatures + fans
         yy += 2
-        scr.put(x, yy, "TEMP", S["cyanb"])
+        scr.put(x, yy, "TEMP", S["accentb"])
         cx = x + 5
         for label, val in d["temps"]:
             txt = f"{label} {val:.0f}°"
@@ -308,13 +309,13 @@ class SysPage(Panel):
             scr.put(x + w - len(fan), yy, fan, S["base"])
         yy += 1
         scr.put(x, yy, "hist", S["dim"])
-        scr.spark(x + 5, yy, [max(0, t - 30) for t in self.sampler.temp_hist], w - 5, 70, S["yellow"])
+        scr.spark(x + 5, yy, [max(0, t - 30) for t in self.sampler.temp_hist], w - 5, 70, S["warn"])
 
         # battery
         yy += 2
         bat = d["bat"]
         if bat:
-            scr.put(x, yy, "BAT", S["cyanb"])
+            scr.put(x, yy, "BAT", S["accentb"])
             scr.gauge(x + 5, yy, gw, bat["capacity"] / 100, level(1 - bat["capacity"] / 100, 0.75, 0.9))
             info = f"{bat['capacity']}%  {bat['status'].upper()}  {bat['watts']:.1f}W"
             if bat["remaining"]:
@@ -326,7 +327,7 @@ class SysPage(Panel):
 
         # disk + system
         used, total = d["disk"]
-        scr.put(x, yy, "DSK", S["cyanb"])
+        scr.put(x, yy, "DSK", S["accentb"])
         scr.gauge(x + 5, yy, gw, used / total)
         scr.put(x + 6 + gw, yy, f"/  {human_bytes(used)} / {human_bytes(total)}", S["bold"])
         yy += 2
@@ -447,8 +448,8 @@ class NetPage(Panel, ListMixin):
     def draw(self, scr):
         x, y, w, h = self.chrome(scr)
         st = self.poll.value
-        scr.put(x, y, "WIFI", S["cyanb"])
-        scr.put(x + 5, y, " ON " if st["radio"] else " OFF ", S["tag"] if st["radio"] else S["tagm"])
+        scr.put(x, y, "WIFI", S["accentb"])
+        scr.put(x + 5, y, " ON " if st["radio"] else " OFF ", S["tag"] if st["radio"] else S["tagalt"])
         scr.put(x + 11, y, clip(f"link: {st['active'] or '—'}", w - 12), S["bold"])
 
         nets = st["nets"]
@@ -466,7 +467,7 @@ class NetPage(Panel, ListMixin):
             if idx == self.sel:
                 scr.put(x, yy, clip(line, w).ljust(w), S["sel"])
             else:
-                scr.put(x, yy, clip(line, w), S["green"] if net["active"] else S["base"])
+                scr.put(x, yy, clip(line, w), S["ok"] if net["active"] else S["base"])
         if not nets:
             scr.put(x + 2, y + 2, "no networks (r to rescan)" if st["radio"] else "wifi is off (w)", S["dim"])
 
@@ -474,8 +475,8 @@ class NetPage(Panel, ListMixin):
             py = y + h - 1
             label = f"PASSWORD › {clip(self.prompt['ssid'], 24)} : "
             scr.put(x, py, " " * w, S["base"])
-            scr.put(x, py, label, S["magentab"])
-            scr.put(x + len(label), py, "*" * len(self.password) + "▌", S["cyan"])
+            scr.put(x, py, label, S["altb"])
+            scr.put(x + len(label), py, "*" * len(self.password) + "▌", S["accent"])
             scr.put(x + w - 22, py, "[↵] ok  [esc] cancel", S["dim"])
 
 
@@ -558,14 +559,14 @@ class BtPage(Panel, ListMixin):
     def draw(self, scr):
         x, y, w, h = self.chrome(scr)
         st = self.poll.value
-        scr.put(x, y, "BLUETOOTH", S["cyanb"])
-        scr.put(x + 10, y, " ON " if st["powered"] else " OFF ", S["tag"] if st["powered"] else S["tagm"])
+        scr.put(x, y, "BLUETOOTH", S["accentb"])
+        scr.put(x + 10, y, " ON " if st["powered"] else " OFF ", S["tag"] if st["powered"] else S["tagalt"])
         devs = st["devices"]
         self.sel = min(self.sel, max(0, len(devs) - 1))
         for i, d in enumerate(devs[: h - 3]):
             yy = y + 2 + i
             if d["connected"]:
-                mark, state, stl = "●", "connected", S["green"]
+                mark, state, stl = "●", "connected", S["ok"]
             elif d["paired"]:
                 mark, state, stl = "○", "paired", S["base"]
             else:
@@ -630,7 +631,7 @@ class CtrlPage(Panel, ListMixin):
                 "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
         "mic": ("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ 5%+", "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
                 "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-        "screen": ("brightnessctl set 5%+", "brightnessctl -n 1 set 5%-", None),
+        "screen": ("brightnessctl set 5%+", "brightnessctl --min-value=1 set 5%-", None),
         "kbd": (f"brightnessctl -d '{KBD}' set +1", f"brightnessctl -d '{KBD}' set 1-", None),
     }
 
@@ -668,14 +669,14 @@ class CtrlPage(Panel, ListMixin):
         for i, r in enumerate(rows):
             yy = y + 1 + i * 3
             sel = i == self.sel
-            scr.put(x, yy, (" ▶ " if sel else "   ") + f"{r['label']:<9}", S["sel"] if sel else S["cyan"])
+            scr.put(x, yy, (" ▶ " if sel else "   ") + f"{r['label']:<9}", S["sel"] if sel else S["accent"])
             frac = r["value"] / r["max"]
-            st = S["dim"] if r["muted"] else (S["cyan"] if frac <= 1 / 1.5 + 1e-6 or r["id"] != "vol" else S["yellow"])
+            st = S["dim"] if r["muted"] else (S["accent"] if frac <= 1 / 1.5 + 1e-6 or r["id"] != "vol" else S["warn"])
             scr.gauge(x + 14, yy, gw, frac, st)
             pct = f"{r['value'] * 100:4.0f}%"
             scr.put(x + 15 + gw, yy, pct, S["bold"])
             if r["muted"]:
-                scr.put(x + 21 + gw, yy, " MUTED ", S["tagm"])
+                scr.put(x + 21 + gw, yy, " MUTED ", S["tagalt"])
             if r["info"]:
                 scr.put(x + 14, yy + 1, clip(r["info"], w - 16), S["dim"])
 
@@ -736,7 +737,7 @@ class CalPage(Panel):
     def month_grid(self, scr, x, y, year, month):
         today = datetime.date.today()
         title = f"{calendar.month_name[month].upper()} {year}"
-        scr.put(x, y, title, S["cyanb"])
+        scr.put(x, y, title, S["accentb"])
         scr.put(x, y + 1, "WK " + " ".join(d[:2].upper() for d in calendar.day_abbr), S["dim"])
         for r, week in enumerate(calendar.Calendar().monthdatescalendar(year, month)):
             yy = y + 2 + r
@@ -748,7 +749,7 @@ class CalPage(Panel):
                 elif day == today:
                     scr.put(cx, yy, f"{day.day:2}", S["sel"])
                 elif c >= 5:
-                    scr.put(cx, yy, f"{day.day:2}", S["magenta"])
+                    scr.put(cx, yy, f"{day.day:2}", S["alt"])
                 else:
                     scr.put(cx, yy, f"{day.day:2}", S["base"])
 
@@ -756,9 +757,9 @@ class CalPage(Panel):
         x, y, w, h = self.chrome(scr)
         now = datetime.datetime.now()
         clock = now.strftime("%H:%M:%S")
-        cw = big_text(scr, x + 1, y, clock, S["cyan"])
+        cw = big_text(scr, x + 1, y, clock, S["accent"])
         info_x = x + cw + 4
-        scr.put(info_x, y + 1, now.strftime("%A").upper(), S["magentab"])
+        scr.put(info_x, y + 1, now.strftime("%A").upper(), S["altb"])
         scr.put(info_x, y + 2, now.strftime("%d %B %Y").upper(), S["bold"])
         iso = now.isocalendar()
         scr.put(info_x, y + 3, f"WEEK {iso[1]:02} · DAY {now.timetuple().tm_yday:03}", S["dim"])
@@ -813,11 +814,11 @@ class PowerPage(Panel, ListMixin):
             yy = y + 1 + i * 2
             sel = i == self.sel
             danger = confirm and self.armed == i
-            st = S["tagm"] if danger else (S["sel"] if sel else S["cyan"])
+            st = S["tagalt"] if danger else (S["sel"] if sel else S["accent"])
             scr.put(x, yy, (" ▶ " if sel else "   ") + f"{label:<10}", st)
             scr.put(x + 15, yy, cmd, S["dim"])
             if danger:
-                scr.put(x + 15 + len(cmd) + 2, yy, "press ↵ again to confirm", S["magentab"])
+                scr.put(x + 15 + len(cmd) + 2, yy, "press ↵ again to confirm", S["altb"])
 
 
 PAGES = {"sys": SysPage, "net": NetPage, "bt": BtPage, "ctrl": CtrlPage, "cal": CalPage, "power": PowerPage}

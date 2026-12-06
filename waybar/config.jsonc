@@ -1,31 +1,19 @@
-// ARCH//OS — cyberpunk terminal bar
-// clicks open the HUD panels (~/.config/hypr/hud/hud): utils pages and the music panel
+// Beige computer bar. Colors: ~/.config/hypr/palette.css  (imported by style.css)
+// Sizes: height / margins below, font size at the top of style.css.
+// Clicks open the HUD panels (~/.config/hypr/hud/hud): utils pages and the music panel.
 {
   "layer": "top",
   "position": "top",
-  "height": 30,
+  "height": 46,
+  "margin-top": 10,
+  "margin-left": 20,
+  "margin-right": 20,
   "spacing": 0,
   "reload_style_on_change": true,
 
-  "modules-left": ["custom/logo", "hyprland/workspaces", "custom/music", "custom/cava"],
-  "modules-center": ["clock"],
-  "modules-right": [
-    "cpu",
-    "memory",
-    "temperature",
-    "backlight",
-    "pulseaudio",
-    "bluetooth",
-    "network",
-    "battery",
-    "custom/hud"
-  ],
-
-  "custom/logo": {
-    "format": "\uf303 ARCH<span color='#ff2e88'>//</span>OS",
-    "tooltip": false,
-    "on-click": "~/.config/hypr/hud/hud utils"
-  },
+  "modules-left": ["hyprland/workspaces", "custom/music", "custom/cava"],
+  "modules-center": [],
+  "modules-right": ["cpu", "memory", "temperature", "backlight", "pulseaudio", "bluetooth", "network", "battery", "clock"],
 
   "hyprland/workspaces": {
     "format": "{icon}",
@@ -42,7 +30,7 @@
     "return-type": "json",
     "format": "{icon} {}",
     "format-icons": { "Playing": "▶", "Paused": "‖", "Stopped": "■" },
-    "max-length": 48,
+    "max-length": 32,
     "escape": false,
     "on-click": "~/.config/hypr/hud/hud music",
     "on-click-middle": "playerctl -p spotify,%any play-pause",
@@ -57,22 +45,22 @@
     "format": "{}",
     "restart-interval": 1,
     "tooltip": false,
-    "max-length": 24,
+    "max-length": 16,
     "on-click": "~/.config/hypr/hud/hud music"
   },
 
   "clock": {
     "interval": 1,
-    "format": "<b>{:%H:%M:%S</b>  <span color='#56657a'>%a %d %b</span>}",
+    "format": "{:%H:%M:%S  <span alpha='60%%'>%a %d %b</span>}",
     "tooltip-format": "<tt>{calendar}</tt>",
     "calendar": {
       "mode": "month",
       "weeks-pos": "left",
       "format": {
-        "months": "<span color='#00e5ff'><b>{}</b></span>",
-        "weeks": "<span color='#1d4a5c'>{}</span>",
-        "weekdays": "<span color='#56657a'>{}</span>",
-        "today": "<span color='#07080c' background='#00e5ff'><b>{}</b></span>"
+        "months": "<b>{}</b>",
+        "weeks": "<span alpha='45%'>{}</span>",
+        "weekdays": "<span alpha='65%'>{}</span>",
+        "today": "<b><u>{}</u></b>"
       }
     },
     "on-click": "~/.config/hypr/hud/hud utils cal"
@@ -80,8 +68,7 @@
 
   "cpu": {
     "interval": 2,
-    "format": "<span color='#56657a'>CPU</span> {usage:>2}% <span color='#00e5ff'>{icon0}{icon1}{icon2}{icon3}{icon4}{icon5}{icon6}{icon7}{icon8}{icon9}{icon10}{icon11}{icon12}{icon13}{icon14}{icon15}</span>",
-    "format-icons": ["⡀", "⣀", "⣄", "⣤", "⣦", "⣶", "⣷", "⣿"],
+    "format": "<span alpha='60%'>CPU</span> {usage}%",
     "states": { "warning": 70, "critical": 90 },
     "on-click": "~/.config/hypr/hud/hud utils sys",
     "on-click-right": "~/.config/hypr/hud/hud utils top"
@@ -89,7 +76,7 @@
 
   "memory": {
     "interval": 3,
-    "format": "<span color='#56657a'>MEM</span> {percentage}%",
+    "format": "<span alpha='60%'>MEM</span> {percentage}%",
     "tooltip-format": "RAM {used:0.1f}G / {total:0.1f}G\nSWAP {swapUsed:0.1f}G / {swapTotal:0.1f}G",
     "states": { "warning": 75, "critical": 90 },
     "on-click": "~/.config/hypr/hud/hud utils sys"
@@ -100,25 +87,25 @@
     "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
     "input-filename": "temp1_input",
     "critical-threshold": 85,
-    "format": "<span color='#56657a'>TMP</span> {temperatureC}°",
-    "format-critical": "<span color='#56657a'>TMP</span> {temperatureC}° !",
+    "format": "<span alpha='60%'>TMP</span> {temperatureC}°",
+    "format-critical": "<span alpha='60%'>TMP</span> {temperatureC}° !",
     "tooltip-format": "CPU package {temperatureC}°C",
     "on-click": "~/.config/hypr/hud/hud utils sys"
   },
 
   "backlight": {
     "device": "intel_backlight",
-    "format": "<span color='#56657a'>BRI</span> {percent}%",
+    "format": "<span alpha='60%'>BRI</span> {percent}%",
     "tooltip": false,
     "on-click": "~/.config/hypr/hud/hud utils ctrl",
     "on-scroll-up": "brightnessctl set 2%+",
-    "on-scroll-down": "brightnessctl -n 1 set 2%-"
+    "on-scroll-down": "brightnessctl --min-value=1 set 2%-"
   },
 
   "pulseaudio": {
-    "format": "<span color='#56657a'>VOL</span> {volume}%",
-    "format-muted": "<span color='#56657a'>VOL</span> MUTE",
-    "format-bluetooth": "<span color='#56657a'>VOL</span> {volume}% BT",
+    "format": "<span alpha='60%'>VOL</span> {volume}%",
+    "format-muted": "<span alpha='60%'>VOL</span> MUTE",
+    "format-bluetooth": "<span alpha='60%'>VOL</span> {volume}% BT",
     "tooltip-format": "{desc}",
     "scroll-step": 2,
     "on-click": "~/.config/hypr/hud/hud utils ctrl",
@@ -127,11 +114,11 @@
   },
 
   "bluetooth": {
-    "format": "<span color='#56657a'>BT</span> ON",
-    "format-off": "<span color='#56657a'>BT</span> OFF",
-    "format-disabled": "<span color='#56657a'>BT</span> OFF",
-    "format-connected": "<span color='#56657a'>BT</span> ● {device_alias}",
-    "format-connected-battery": "<span color='#56657a'>BT</span> ● {device_alias} {device_battery_percentage}%",
+    "format": "<span alpha='60%'>BT</span> ON",
+    "format-off": "<span alpha='60%'>BT</span> OFF",
+    "format-disabled": "<span alpha='60%'>BT</span> OFF",
+    "format-connected": "<span alpha='60%'>BT</span> ● {num_connections}",
+    "format-connected-battery": "<span alpha='60%'>BT</span> ● {device_battery_percentage}%",
     "tooltip-format": "{controller_alias} · {status}",
     "tooltip-format-connected": "{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}  {device_address}",
@@ -141,10 +128,10 @@
 
   "network": {
     "interval": 5,
-    "format-wifi": "<span color='#56657a'>NET</span> {essid}",
-    "format-ethernet": "<span color='#56657a'>ETH</span> {ipaddr}",
-    "format-linked": "<span color='#56657a'>NET</span> {ifname} NO IP",
-    "format-disconnected": "<span color='#56657a'>NET</span> OFFLINE",
+    "format-wifi": "<span alpha='60%'>NET</span> {essid}",
+    "format-ethernet": "<span alpha='60%'>ETH</span> {ipaddr}",
+    "format-linked": "<span alpha='60%'>NET</span> {ifname} NO IP",
+    "format-disconnected": "<span alpha='60%'>NET</span> OFFLINE",
     "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ipaddr}/{cidr} via {gwaddr}\n▼ {bandwidthDownBytes}  ▲ {bandwidthUpBytes}",
     "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr}\n▼ {bandwidthDownBytes}  ▲ {bandwidthUpBytes}",
     "on-click": "~/.config/hypr/hud/hud utils net"
@@ -153,18 +140,11 @@
   "battery": {
     "interval": 5,
     "states": { "warning": 30, "critical": 15 },
-    "format": "<span color='#56657a'>BAT</span> {capacity}% {icon}",
-    "format-charging": "<span color='#56657a'>BAT</span> {capacity}% {icon} ▲",
-    "format-plugged": "<span color='#56657a'>BAT</span> {capacity}% {icon} ■",
+    "format": "<span alpha='60%'>BAT</span> {capacity}% {icon}",
+    "format-charging": "<span alpha='60%'>BAT</span> {capacity}% {icon} ▲",
+    "format-plugged": "<span alpha='60%'>BAT</span> {capacity}% {icon} ■",
     "format-icons": ["░░░░░", "█░░░░", "██░░░", "███░░", "████░", "█████"],
     "tooltip-format": "{timeTo} · {power:.1f}W",
     "on-click": "~/.config/hypr/hud/hud utils sys"
-  },
-
-  "custom/hud": {
-    "format": "◆ UTIL",
-    "tooltip-format": "SUPER + U",
-    "on-click": "~/.config/hypr/hud/hud utils",
-    "on-click-right": "~/.config/hypr/hud/hud utils power"
   }
 }

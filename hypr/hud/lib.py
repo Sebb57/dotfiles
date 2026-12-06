@@ -2,7 +2,7 @@
 
 Raw terminal + alternate screen, a cell buffer flushed by diff (no flicker,
 and "holes" so a kitty image can live under the UI), key parsing, and a few
-drawing helpers in the cyberpunk theme.
+drawing helpers. Colors come from ../palette.css.
 """
 
 import os
@@ -18,17 +18,44 @@ import time
 import tty
 
 # ── theme ────────────────────────────────────────────────────────────────────
+# Colors come from ../palette.css (shared with waybar and Hyprland).
 
+PALETTE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "palette.css")
+
+# fallbacks if palette.css is missing or incomplete
+_DEFAULTS = {
+    "screen": "#11100d", "text": "#ddd0b3", "text_dim": "#8c8271", "rule": "#3f392e",
+    "amber": "#e3a93f", "alt": "#d4733a", "ok": "#a3c46a", "warn": "#e3a93f",
+    "crit": "#e0583e", "case": "#d8cbae", "ink": "#15130f",
+}
+
+
+def load_palette(path=PALETTE_FILE):
+    colors = dict(_DEFAULTS)
+    try:
+        with open(path) as f:
+            for name, hexval in re.findall(r"@define-color\s+(\w+)\s+(#[0-9a-fA-F]{6})", f.read()):
+                colors[name] = hexval
+    except OSError:
+        pass
+    return colors
+
+
+PALETTE = load_palette()
+
+# semantic names used by the panels
 THEME = {
-    "fg": "#b8c4d0",
-    "dim": "#56657a",
-    "line": "#1d4a5c",
-    "cyan": "#00e5ff",
-    "magenta": "#ff2e88",
-    "yellow": "#f3e600",
-    "green": "#39ff88",
-    "red": "#ff3b3b",
-    "black": "#07080c",
+    "fg": PALETTE["text"],
+    "dim": PALETTE["text_dim"],
+    "line": PALETTE["rule"],
+    "accent": PALETTE["amber"],
+    "alt": PALETTE["alt"],
+    "ok": PALETTE["ok"],
+    "warn": PALETTE["warn"],
+    "crit": PALETTE["crit"],
+    "bg": PALETTE["screen"],
+    "case": PALETTE["case"],
+    "ink": PALETTE["ink"],
 }
 
 
@@ -53,29 +80,30 @@ def style(fg=None, bg=None, bold=False, rev=False):
 
 S = {
     "base": style("fg"),
+    "bold": style("fg", bold=True),
     "dim": style("dim"),
     "line": style("line"),
-    "cyan": style("cyan"),
-    "cyanb": style("cyan", bold=True),
-    "magenta": style("magenta"),
-    "magentab": style("magenta", bold=True),
-    "yellow": style("yellow"),
-    "green": style("green"),
-    "red": style("red"),
-    "bold": style("fg", bold=True),
-    "tag": style("black", "cyan", bold=True),
-    "tagm": style("black", "magenta", bold=True),
-    "sel": style("black", "cyan", bold=True),
+    "accent": style("accent"),
+    "accentb": style("accent", bold=True),
+    "alt": style("alt"),
+    "altb": style("alt", bold=True),
+    "ok": style("ok"),
+    "warn": style("warn"),
+    "crit": style("crit"),
+    # inverted blocks: beige "case" label on the black screen
+    "tag": style("ink", "case", bold=True),
+    "tagalt": style("ink", "alt", bold=True),
+    "sel": style("ink", "case", bold=True),
 }
 
 
 def level(frac, warn=0.6, crit=0.85):
-    """green / yellow / red style for a 0..1 load."""
+    """ok / warn / crit style for a 0..1 load."""
     if frac >= crit:
-        return S["red"]
+        return S["crit"]
     if frac >= warn:
-        return S["yellow"]
-    return S["green"]
+        return S["warn"]
+    return S["ok"]
 
 
 SPARK = "▁▂▃▄▅▆▇█"
@@ -309,12 +337,12 @@ class Screen:
             self.put(x + w - 1, yy, "│", st)
         self.put(x, y + h - 1, "└" + "─" * (w - 2) + "┘", st)
         # corner accents
-        self.put(x, y, "▛", S["cyan"])
-        self.put(x + w - 1, y + h - 1, "▟", S["magenta"])
+        self.put(x, y, "▛", S["accent"])
+        self.put(x + w - 1, y + h - 1, "▟", S["alt"])
         if title:
             self.put(x + 2, y, f" {title} ", S["tag"])
         if right:
-            self.put(x + w - len(right) - 4, y, f" {right} ", S["cyan"])
+            self.put(x + w - len(right) - 4, y, f" {right} ", S["accent"])
 
     def hline(self, x, y, w, st=None, left="├", right="┤"):
         self.put(x, y, left + "─" * (w - 2) + right, st or S["line"])
@@ -330,7 +358,7 @@ class Screen:
         pad = w - len(values)
         self.put(x, y, "▁" * pad, S["line"])
         line = "".join(SPARK[min(len(SPARK) - 1, max(0, int(v / top * (len(SPARK) - 1) + 0.5)))] for v in values)
-        self.put(x + pad, y, line, st or S["cyan"])
+        self.put(x + pad, y, line, st or S["accent"])
 
     def keys_hint(self, x, y, pairs, width):
         """[key] label  [key] label … clipped to width."""
@@ -339,7 +367,7 @@ class Screen:
             need = len(k) + len(label) + 4
             if cx + need - x > width:
                 break
-            self.put(cx, y, f"[{k}]", S["cyan"])
+            self.put(cx, y, f"[{k}]", S["accent"])
             self.put(cx + len(k) + 3, y, label, S["dim"])
             cx += need
         return cx

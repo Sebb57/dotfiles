@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""AUDIO//LINK — floating now-playing panel (SUPER + M).
+"""NOW PLAYING — top pane of the music panel (SUPER + M).
 
-Album art (kitty graphics, or blocks elsewhere), live cava bars, progress,
-and keyboard controls through playerctl. Spotify first, any MPRIS player else.
+Album art (kitty graphics, blocks elsewhere), track info, progress and
+keyboard controls through playerctl. Spotify first, any MPRIS player else.
+The visualizer is the real cava, running in the pane below (see hud/hud).
 """
 
 import fcntl
 import hashlib
 import os
 import struct
-import subprocess
 import sys
 import termios
 import threading
@@ -18,13 +18,17 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-from lib import S, SPARK, THEME, App, Page, Poller, clip, fmt_duration, run, spawn, style  # noqa: E402
+from lib import S, App, Page, Poller, clip, fmt_duration, run, spawn  # noqa: E402
 
+HERE = os.path.dirname(os.path.realpath(__file__))
+HUD = os.path.join(HERE, "hud")
 CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "hud")
 PLAYERS = "spotify,%any"
 SEP = "\x1f"
 FIELDS = ["playerName", "status", "artist", "title", "album", "mpris:artUrl", "mpris:length", "position", "volume"]
 KITTY = bool(os.environ.get("KITTY_WINDOW_ID")) or os.environ.get("TERM") == "xterm-kitty"
+# set by hud/hud: closing must take the whole window (cava pane included)
+IN_PANEL = os.environ.get("HUD_PANEL") == "music"
 
 
 def ctl(*args):
@@ -88,66 +92,6 @@ def cell_ratio():
     return 0.5
 
 
-class Cava:
-    """cava in raw ascii mode; .bars holds the latest frame."""
-
-    def __init__(self):
-        self.proc = None
-        self.bars = []
-        self.shape = (0, 0)
-
-    def start(self, count, height):
-        if (count, height) == self.shape and self.proc and self.proc.poll() is None:
-            return
-        self.stop()
-        self.shape = (count, height)
-        if count <= 0 or height <= 0:
-            return
-        os.makedirs(CACHE, exist_ok=True)
-        conf = os.path.join(CACHE, "cava.conf")
-        with open(conf, "w") as f:
-            f.write(
-                "[general]\n"
-                f"bars = {count}\nframerate = 30\nautosens = 1\n"
-                "[output]\n"
-                "method = raw\nraw_target = /dev/stdout\ndata_format = ascii\n"
-                f"ascii_max_range = {height * 8}\nbar_delimiter = 59\nframe_delimiter = 10\n"
-                "[smoothing]\nnoise_reduction = 70\n"
-            )
-        try:
-            self.proc = subprocess.Popen(["cava", "-p", conf], stdout=subprocess.PIPE,
-                                         stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, text=True)
-        except OSError:
-            self.proc = None
-            return
-        threading.Thread(target=self._read, args=(self.proc,), daemon=True).start()
-
-    def _read(self, proc):
-        for line in proc.stdout:
-            vals = line.strip().rstrip(";").split(";")
-            try:
-                self.bars = [int(v) for v in vals if v]
-            except ValueError:
-                pass
-
-    def stop(self):
-        if self.proc and self.proc.poll() is None:
-            self.proc.terminate()
-            try:
-                self.proc.wait(1)
-            except subprocess.TimeoutExpired:
-                self.proc.kill()
-        self.proc = None
-        self.bars = []
-
-
-def lerp_style(a, b, t):
-    ca = [int(THEME[a][i:i + 2], 16) for i in (1, 3, 5)]
-    cb = [int(THEME[b][i:i + 2], 16) for i in (1, 3, 5)]
-    c = [round(x + (y - x) * t) for x, y in zip(ca, cb)]
-    return style("#%02x%02x%02x" % tuple(c))
-
-
 class MusicPage(Page):
     HINTS = [("spc", "play"), ("←→", "prev/next"), ("↑↓", "vol"), ("[ ]", "seek"),
              ("s", "shuffle"), ("r", "repeat"), ("o", "spotify"), ("q", "close")]
@@ -155,7 +99,6 @@ class MusicPage(Page):
     def __init__(self, app):
         super().__init__(app)
         self.poll = Poller(player_state, 0.5)
-        self.cava = Cava()
         self.art_url = None
         self.art_path = None
         self.art_out = None  # rendered chafa output for the current hole
@@ -165,6 +108,11 @@ class MusicPage(Page):
         self.flash = ("", 0.0)
 
     # ── input
+    def close(self):
+        if IN_PANEL:
+            spawn([HUD, "music"])  # same toggle as SUPER + M: closes kitty and cava
+        self.app.quit()
+
     def key(self, k):
         actions = {
             "space": ("play-pause",), "p": ("play-pause",),
@@ -189,13 +137,13 @@ class MusicPage(Page):
             self.poll.poke()
         elif k == "o":
             spawn(["spotify"])
-            self.app.quit()
+            self.close()
         elif k in ("q", "esc"):
-            self.app.quit()
+            self.close()
 
     # ── lifecycle
     def leave(self):
-        self.cava.stop()
+        self.poll.stop()
         if KITTY:
             sys.stdout.write("\x1b_Ga=d,d=A\x1b\\")
             sys.stdout.flush()
@@ -225,7 +173,7 @@ class MusicPage(Page):
     def draw(self, scr):
         w, h = scr.w, scr.h
         st = self.poll.value
-        scr.frame(0, 0, w, h, "AUDIO//LINK", (st["player"].upper() if st else "OFFLINE"))
+        scr.frame(0, 0, w, h, "NOW PLAYING", (st["player"].upper() if st else "OFFLINE"))
         scr.hline(0, h - 3, w)
         scr.keys_hint(2, h - 2, self.HINTS, w - 4)
 
@@ -239,10 +187,9 @@ class MusicPage(Page):
         rx = 2 + art_w + 3
         rw = w - rx - 2
         if not st:
-            self.cava.stop()
-            scr.put(rx, top + 1, " NO SIGNAL ", S["tagm"])
+            scr.put(rx, top + 1, " NO SIGNAL ", S["tagalt"])
             scr.put(rx, top + 3, "no media player running", S["dim"])
-            scr.put(rx, top + 4, "[o] launch spotify", S["cyan"])
+            scr.put(rx, top + 4, "[o] launch spotify", S["accent"])
             scr.holes = []
             hx, hy, hw, hh = self.hole
             for i in range(hh):
@@ -251,21 +198,22 @@ class MusicPage(Page):
             return
 
         playing = st["status"] == "Playing"
-        scr.put(rx, top, " ▶ PLAYING " if playing else " ‖ PAUSED " if st["status"] == "Paused" else " ■ STOPPED ",
-                S["tag"] if playing else S["tagm"])
+        label = " ▶ PLAYING " if playing else " ‖ PAUSED " if st["status"] == "Paused" else " ■ STOPPED "
+        scr.put(rx, top, label, S["tag"] if playing else S["tagalt"])
         flags = []
         if st["shuffle"] == "On":
             flags.append("SHUF")
         if st["loop"] in ("Track", "Playlist"):
             flags.append("RPT:" + ("1" if st["loop"] == "Track" else "ALL"))
-        vol = f"VOL {st['volume'] * 100:3.0f}%"
-        right = "  ".join(flags + [vol])
-        scr.put(rx + rw - len(right), top, right, S["cyan"])
+        if flags:
+            right = "  ".join(flags)
+            scr.put(rx + rw - len(right), top, right, S["accent"])
 
-        scr.put(rx, top + 2, clip(st["title"] or "—", rw), S["cyanb"])
-        scr.put(rx, top + 3, clip(st["artist"], rw), S["magentab"])
+        scr.put(rx, top + 2, clip(st["title"] or "—", rw), S["accentb"])
+        scr.put(rx, top + 3, clip(st["artist"], rw), S["altb"])
         scr.put(rx, top + 4, clip(st["album"], rw), S["dim"])
 
+        # progress
         pos = st["position"] + (time.monotonic() - st["at"] if playing else 0)
         length = st["length"]
         if length:
@@ -273,31 +221,24 @@ class MusicPage(Page):
         left, rt = fmt_duration(pos), fmt_duration(length) if length else "--:--"
         bw = rw - len(left) - len(rt) - 2
         filled = int(bw * (pos / length)) if length else 0
-        scr.put(rx, top + 6, left, S["base"])
-        scr.put(rx + len(left) + 1, top + 6, "━" * filled, S["cyan"])
+        py = top + 6
+        scr.put(rx, py, left, S["base"])
+        scr.put(rx + len(left) + 1, py, "━" * filled, S["accent"])
         if filled < bw:
-            scr.put(rx + len(left) + 1 + filled, top + 6, "╸" + "─" * (bw - filled - 1), S["line"])
-        scr.put(rx + rw - len(rt), top + 6, rt, S["base"])
+            scr.put(rx + len(left) + 1 + filled, py, "╸" + "─" * (bw - filled - 1), S["line"])
+        scr.put(rx + rw - len(rt), py, rt, S["base"])
+
+        # player volume
+        vy = py + 2
+        if vy <= bottom:
+            gw = max(6, rw - 10)
+            scr.put(rx, vy, "VOL", S["dim"])
+            scr.gauge(rx + 4, vy, gw, st["volume"], S["accent"])
+            scr.put(rx + 5 + gw, vy, f"{st['volume'] * 100:3.0f}%", S["base"])
 
         flash, at = self.flash
-        if flash and time.monotonic() - at < 0.8:
-            scr.put(rx, top + 7, f"» {flash}", S["yellow"])
-
-        # cava bars
-        vy = top + 8
-        vh = bottom - vy + 1
-        count = (rw + 1) // 2
-        self.cava.start(count, vh)
-        bars = self.cava.bars if playing else []
-        for row in range(vh):
-            yy = bottom - row
-            rst = lerp_style("cyan", "magenta", row / max(1, vh - 1))
-            line = []
-            for i in range(count):
-                v = bars[i] if i < len(bars) else 0
-                lvl = v - row * 8
-                line.append("█" if lvl >= 8 else SPARK[lvl - 1] if lvl > 0 else ("▁" if row == 0 else " "))
-            scr.put(rx, yy, " ".join(line), rst if bars else S["line"])
+        if flash and time.monotonic() - at < 0.8 and vy + 2 <= bottom:
+            scr.put(rx, vy + 2, f"» {flash}", S["warn"])
 
     def after_flush(self):
         if not self.hole or not self.poll.value:
@@ -341,7 +282,7 @@ class MusicPage(Page):
 
 
 def main():
-    App(fps=24).run(MusicPage)
+    App(fps=15).run(MusicPage)
 
 
 if __name__ == "__main__":

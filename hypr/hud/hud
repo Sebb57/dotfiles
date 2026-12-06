@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # Toggle a HUD panel in its own floating kitty window.
-#   hud music          now playing (SUPER + M)
+#   hud music          now playing on top, real cava below (SUPER + M)
 #   hud utils [page]   utilities (SUPER + U), page: sys top net bt ctrl cal power
 # Running it again while the panel is open closes it.
+#
+# Colors: ../palette.css   window sizes: ../conf/hud.lua   font: ./kitty.conf
 set -u
 
 dir="$(dirname "$(readlink -f "$0")")"
+palette="$dir/../palette.css"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/hud"
 panel="${1:-utils}"
 [ $# -gt 0 ] && shift
 
@@ -24,5 +28,77 @@ if pkill -f -- "--class $class( |\$)"; then
   exit 0
 fi
 
-exec setsid -f kitty --config "$dir/kitty.conf" --class "$class" --title "$class" \
-  python3 "$dir/$panel.py" "$@" >/dev/null 2>&1
+# palette color by name (fallback if missing)
+col() {
+  local c
+  c=$(sed -nE "s/^@define-color[[:space:]]+$1[[:space:]]+(#[0-9a-fA-F]{6}).*/\1/p" "$palette" 2>/dev/null | head -1)
+  echo "${c:-$2}"
+}
+
+screen=$(col screen '#11100d')
+text=$(col text '#ddd0b3')
+dim=$(col text_dim '#8c8271')
+rule=$(col rule '#3f392e')
+amber=$(col amber '#e3a93f')
+alt=$(col alt '#d4733a')
+ok=$(col ok '#a3c46a')
+crit=$(col crit '#e0583e')
+beige=$(col case '#d8cbae')
+beige_dark=$(col case_dark '#b2a487')
+ink=$(col ink '#15130f')
+
+# terminal colors: the panels draw in truecolor, the 16 ANSI colors theme htop / nmtui
+kitty_cmd=(
+  kitty --config "$dir/kitty.conf" --class "$class" --title "$class"
+  -o "background=$screen" -o "foreground=$text" -o "cursor=$amber"
+  -o "selection_background=$beige" -o "selection_foreground=$ink"
+  -o "active_border_color=$rule" -o "inactive_border_color=$rule"
+  -o "color0=$screen" -o "color8=$dim"
+  -o "color1=$crit" -o "color9=$crit"
+  -o "color2=$ok" -o "color10=$ok"
+  -o "color3=$amber" -o "color11=$amber"
+  -o "color4=$beige_dark" -o "color12=$beige"
+  -o "color5=$alt" -o "color13=$alt"
+  -o "color6=$amber" -o "color14=$beige"
+  -o "color7=$text" -o "color15=$beige"
+)
+
+mkdir -p "$cache"
+
+if [ "$panel" = music ]; then
+  # cava with the palette as gradient
+  cat >"$cache/cava.conf" <<EOF
+[general]
+framerate = 60
+bar_width = 2
+bar_spacing = 1
+
+[input]
+method = pulse
+source = auto
+
+[output]
+method = noncurses
+
+[color]
+gradient = 1
+gradient_count = 3
+gradient_color_1 = '$beige_dark'
+gradient_color_2 = '$amber'
+gradient_color_3 = '$alt'
+
+[smoothing]
+noise_reduction = 77
+EOF
+
+  # two panes: player on top (focused), cava below (40% of the height)
+  cat >"$cache/music.session" <<EOF
+layout splits
+launch --title now-playing --env HUD_PANEL=music python3 $dir/music.py
+focus
+launch --title cava --location=hsplit --bias=40 cava -p $cache/cava.conf
+EOF
+  exec setsid -f "${kitty_cmd[@]}" --session "$cache/music.session" >/dev/null 2>&1
+fi
+
+exec setsid -f "${kitty_cmd[@]}" python3 "$dir/utils.py" "$@" >/dev/null 2>&1

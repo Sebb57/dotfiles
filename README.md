@@ -25,15 +25,22 @@ for d in hypr waybar rofi dunst wlogout; do ln -s ~/dotfiles/$d ~/.config/$d; do
 
 ### HUD (branch `experimentation`)
 
-Square cyberpunk waybar + small floating panels (kitty + python stdlib TUIs, in `hypr/hud/`):
+Beige computer theme: waybar as the beige case, the panels as the black screen.
+Small floating panels run in kitty (python stdlib TUIs, in `hypr/hud/`):
 
 | keys | panel |
 | --- | --- |
 | `SUPER + U` | utils: sys monitor, htop, wifi, bluetooth, volume/mic/brightness, calendar, power |
-| `SUPER + M` | now playing: album art, cava bars, controls |
+| `SUPER + M` | now playing (album art, progress, controls) with the real `cava` below |
 | `SUPER + CTRL + space / ← / → / ↑ / ↓` | play-pause / previous / next / player volume |
 
 The same shortcut closes the panel; everything inside is driven from the keyboard
 (`↑↓` / `jk`, `↵`, `esc`). Clicking a waybar block opens the matching page.
-Needs `kitty`, `python3`, `playerctl`, `cava`, `chafa`, `htop`, `networkmanager`, `bluez-utils`.
 
+Where to tweak:
+
+- colors: `hypr/palette.css` (used by waybar, the panels, their kitty colors and borders)
+- bar size: `height` / margins in `waybar/config.jsonc`, `font-size` at the top of `waybar/style.css`
+- panel sizes: `SIZES` at the top of `hypr/conf/hud.lua`, text size in `hypr/hud/kitty.conf`
+
+Needs `kitty`, `python3`, `playerctl`, `cava`, `chafa`, `htop`, `networkmanager`, `bluez-utils`.
