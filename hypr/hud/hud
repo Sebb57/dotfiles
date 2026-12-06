@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Toggle a HUD panel in its own floating kitty window.
+#   hud music          now playing (SUPER + M)
+#   hud utils [page]   utilities (SUPER + U), page: sys top net bt ctrl cal power
+# Running it again while the panel is open closes it.
+set -u
+
+dir="$(dirname "$(readlink -f "$0")")"
+panel="${1:-utils}"
+[ $# -gt 0 ] && shift
+
+case "$panel" in
+music | utils) ;;
+*)
+  echo "usage: hud music | hud utils [page]" >&2
+  exit 2
+  ;;
+esac
+
+class="hud-$panel"
+
+# already open -> close it
+if pkill -f -- "--class $class( |\$)"; then
+  exit 0
+fi
+
+exec setsid -f kitty --config "$dir/kitty.conf" --class "$class" --title "$class" \
+  python3 "$dir/$panel.py" "$@" >/dev/null 2>&1

@@ -1,110 +1,170 @@
+// ARCH//OS — cyberpunk terminal bar
+// clicks open the HUD panels (~/.config/hypr/hud/hud): utils pages and the music panel
 {
   "layer": "top",
-    "modules-left": ["custom/arch", "hyprland/workspaces", "custom/playerctl", "custom/playerlabel","custom/cava"],
-    "modules-center": ["clock"],
-    "modules-right": ["backlight", "pulseaudio", "bluetooth", "network", "battery"],
-    
-    "custom/arch": { 
-      "format": "  ", 
-      "tooltip": false,
-      "on-click": "xdg-open https://wiki.archlinux.org/"
-    },
+  "position": "top",
+  "height": 30,
+  "spacing": 0,
+  "reload_style_on_change": true,
 
-    "hyprland/workspaces": {
-      "format": "{name}",
-      "format": "{icon}",
-      "tooltip": false,
-      "all-outputs": true,
-      "format-icons": {
-        "active": "",
-        "default": ""
+  "modules-left": ["custom/logo", "hyprland/workspaces", "custom/music", "custom/cava"],
+  "modules-center": ["clock"],
+  "modules-right": [
+    "cpu",
+    "memory",
+    "temperature",
+    "backlight",
+    "pulseaudio",
+    "bluetooth",
+    "network",
+    "battery",
+    "custom/hud"
+  ],
+
+  "custom/logo": {
+    "format": "\uf303 ARCH<span color='#ff2e88'>//</span>OS",
+    "tooltip": false,
+    "on-click": "~/.config/hypr/hud/hud utils"
+  },
+
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "persistent-workspaces": { "*": 5 },
+    "format-icons": {
+      "1": "01", "2": "02", "3": "03", "4": "04", "5": "05",
+      "6": "06", "7": "07", "8": "08", "9": "09", "10": "10"
+    },
+    "tooltip": false
+  },
+
+  "custom/music": {
+    "exec": "playerctl -p spotify,%any metadata --format '{\"text\": \"{{markup_escape(artist)}} — {{markup_escape(title)}}\", \"tooltip\": \"{{playerName}} · {{markup_escape(album)}}\", \"alt\": \"{{status}}\", \"class\": \"{{lc(status)}}\"}' -F",
+    "return-type": "json",
+    "format": "{icon} {}",
+    "format-icons": { "Playing": "▶", "Paused": "‖", "Stopped": "■" },
+    "max-length": 48,
+    "escape": false,
+    "on-click": "~/.config/hypr/hud/hud music",
+    "on-click-middle": "playerctl -p spotify,%any play-pause",
+    "on-click-right": "playerctl -p spotify,%any next",
+    "on-scroll-up": "playerctl -p spotify,%any volume 0.05+",
+    "on-scroll-down": "playerctl -p spotify,%any volume 0.05-"
+  },
+
+  "custom/cava": {
+    "exec": "python3 ~/.config/waybar/scripts/cava.py waybar --json --hide-when-inactive",
+    "return-type": "json",
+    "format": "{}",
+    "restart-interval": 1,
+    "tooltip": false,
+    "max-length": 24,
+    "on-click": "~/.config/hypr/hud/hud music"
+  },
+
+  "clock": {
+    "interval": 1,
+    "format": "<b>{:%H:%M:%S</b>  <span color='#56657a'>%a %d %b</span>}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "weeks-pos": "left",
+      "format": {
+        "months": "<span color='#00e5ff'><b>{}</b></span>",
+        "weeks": "<span color='#1d4a5c'>{}</span>",
+        "weekdays": "<span color='#56657a'>{}</span>",
+        "today": "<span color='#07080c' background='#00e5ff'><b>{}</b></span>"
       }
     },
-    "custom/playerctl": {
-      "format": "{icon}",
-      "return-type": "json",
-      "max-length": 64,
-      "exec": "playerctl -a metadata --format '{\"text\": \"{{artist}} - {{markup_escape(title)}}\", \"tooltip\": \"{{playerName}} : {{markup_escape(title)}}\", \"alt\": \"{{status}}\", \"class\": \"{{status}}\"}' -F",
-      "on-click-middle": "playerctl play-pause",
-      "on-click": "playerctl previous",
-      "on-click-right": "playerctl next",
-      "format-icons": {
-        "Playing": "<span>󰒮 󰐌 󰒭</span>",
-        "Paused": "<span>󰒮 󰏥 󰒭</span>"
-      }
-    },
+    "on-click": "~/.config/hypr/hud/hud utils cal"
+  },
 
-    "custom/playerlabel": {
-      "format": "<span>{}</span>",
-      "return-type": "json",
-      "max-length": 34,
-      "exec": "playerctl -a metadata --format '{\"text\": \"{{artist}} - {{markup_escape(title)}}\", \"tooltip\": \"{{playerName}} : {{markup_escape(title)}}\", \"alt\": \"{{status}}\", \"class\": \"{{status}}\"}' -F"
-    },
-    "custom/cava": {
-      "exec": "python3 ~/.config/waybar/scripts/cava.py waybar --json --hide-when-inactive",
-      "return-type": "json",
-      "format": "{}",
-      "restart-interval": 1,
-      "tooltip": false,
-      "min-length": 0,
-      "max-length": 50
-    },
+  "cpu": {
+    "interval": 2,
+    "format": "<span color='#56657a'>CPU</span> {usage:>2}% <span color='#00e5ff'>{icon0}{icon1}{icon2}{icon3}{icon4}{icon5}{icon6}{icon7}{icon8}{icon9}{icon10}{icon11}{icon12}{icon13}{icon14}{icon15}</span>",
+    "format-icons": ["⡀", "⣀", "⣄", "⣤", "⣦", "⣶", "⣷", "⣿"],
+    "states": { "warning": 70, "critical": 90 },
+    "on-click": "~/.config/hypr/hud/hud utils sys",
+    "on-click-right": "~/.config/hypr/hud/hud utils top"
+  },
 
-    "clock": {
-        "format": " {:%H:%M}",
-        "format-alt": " {:%H:%M   %Y, %d %B, %A}",
-        "on-click": "toggle-alt",
-        "tooltip": false
-    },
+  "memory": {
+    "interval": 3,
+    "format": "<span color='#56657a'>MEM</span> {percentage}%",
+    "tooltip-format": "RAM {used:0.1f}G / {total:0.1f}G\nSWAP {swapUsed:0.1f}G / {swapTotal:0.1f}G",
+    "states": { "warning": 75, "critical": 90 },
+    "on-click": "~/.config/hypr/hud/hud utils sys"
+  },
 
-    "backlight": {
-      "device": "intel_backlight",
-      "format": "{icon} {percent}%",
-      "tooltip": false,
-      "format-icons": ["", "", "", "", "", "", "", "", ""]
-    },
-    "pulseaudio": {
-      "format": "{icon} {volume}%",
-      "format-muted": "",
-      "tooltip": false,
-      "format-icons": {
-        "headphone": "",
-        "default": ["", "", "󰕾", "󰕾", "󰕾", "", "", ""]
-      },
-      "on-click": "pavucontrol",
-      "scroll-step": 1
-    },
-    "bluetooth": {
-      "format": " {status}",
-      "format-disabled": " off",
-      "format-connected": " {num_connections}",
-      "tooltip-format": "{device_enumerate}",
-      "tooltip-format-enumerate-connected": "{device_alias}   {device_address}",
-      "interval": 1,  // Update every second
-      "on-click": "blueman-manager"
-    },
-    "network": {
-        "format-wifi": "  {essid}",
-        "format-ethernet": "{ipaddr}/{cidr} ",
-        "tooltip-format": "{ifname} via {gwaddr} ",
-        "format-linked": "{ifname} (No IP) ",
-        "format-disconnected": "Disconnected ⚠",
-        "on-click": "alacritty -e nmtui"
-    },
-    "battery": {
-        "format": "{icon} {capacity}%",
-        "format-charging": " {capacity}%",
-        "format-plugged": " {capacity}%",
-        "format-alt": "{icon} {time}",
-        "format-icons": [
-        "",  // Battery 0–20%
-        "",  // Battery 20–40%
-        "",  // Battery 40–60%
-        "",  // Battery 60–80%
-        ""   // Battery 80–100%
-        ],
-        "tooltip": false,
-        "interval": 1,  // Update every second
-        "battery-path": "/sys/class/power_supply/BAT0"
-    }
+  "temperature": {
+    "interval": 3,
+    "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+    "input-filename": "temp1_input",
+    "critical-threshold": 85,
+    "format": "<span color='#56657a'>TMP</span> {temperatureC}°",
+    "format-critical": "<span color='#56657a'>TMP</span> {temperatureC}° !",
+    "tooltip-format": "CPU package {temperatureC}°C",
+    "on-click": "~/.config/hypr/hud/hud utils sys"
+  },
+
+  "backlight": {
+    "device": "intel_backlight",
+    "format": "<span color='#56657a'>BRI</span> {percent}%",
+    "tooltip": false,
+    "on-click": "~/.config/hypr/hud/hud utils ctrl",
+    "on-scroll-up": "brightnessctl set 2%+",
+    "on-scroll-down": "brightnessctl -n 1 set 2%-"
+  },
+
+  "pulseaudio": {
+    "format": "<span color='#56657a'>VOL</span> {volume}%",
+    "format-muted": "<span color='#56657a'>VOL</span> MUTE",
+    "format-bluetooth": "<span color='#56657a'>VOL</span> {volume}% BT",
+    "tooltip-format": "{desc}",
+    "scroll-step": 2,
+    "on-click": "~/.config/hypr/hud/hud utils ctrl",
+    "on-click-middle": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-click-right": "pavucontrol"
+  },
+
+  "bluetooth": {
+    "format": "<span color='#56657a'>BT</span> ON",
+    "format-off": "<span color='#56657a'>BT</span> OFF",
+    "format-disabled": "<span color='#56657a'>BT</span> OFF",
+    "format-connected": "<span color='#56657a'>BT</span> ● {device_alias}",
+    "format-connected-battery": "<span color='#56657a'>BT</span> ● {device_alias} {device_battery_percentage}%",
+    "tooltip-format": "{controller_alias} · {status}",
+    "tooltip-format-connected": "{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}  {device_address}",
+    "on-click": "~/.config/hypr/hud/hud utils bt",
+    "on-click-right": "blueman-manager"
+  },
+
+  "network": {
+    "interval": 5,
+    "format-wifi": "<span color='#56657a'>NET</span> {essid}",
+    "format-ethernet": "<span color='#56657a'>ETH</span> {ipaddr}",
+    "format-linked": "<span color='#56657a'>NET</span> {ifname} NO IP",
+    "format-disconnected": "<span color='#56657a'>NET</span> OFFLINE",
+    "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ipaddr}/{cidr} via {gwaddr}\n▼ {bandwidthDownBytes}  ▲ {bandwidthUpBytes}",
+    "tooltip-format-ethernet": "{ifname} {ipaddr}/{cidr}\n▼ {bandwidthDownBytes}  ▲ {bandwidthUpBytes}",
+    "on-click": "~/.config/hypr/hud/hud utils net"
+  },
+
+  "battery": {
+    "interval": 5,
+    "states": { "warning": 30, "critical": 15 },
+    "format": "<span color='#56657a'>BAT</span> {capacity}% {icon}",
+    "format-charging": "<span color='#56657a'>BAT</span> {capacity}% {icon} ▲",
+    "format-plugged": "<span color='#56657a'>BAT</span> {capacity}% {icon} ■",
+    "format-icons": ["░░░░░", "█░░░░", "██░░░", "███░░", "████░", "█████"],
+    "tooltip-format": "{timeTo} · {power:.1f}W",
+    "on-click": "~/.config/hypr/hud/hud utils sys"
+  },
+
+  "custom/hud": {
+    "format": "◆ UTIL",
+    "tooltip-format": "SUPER + U",
+    "on-click": "~/.config/hypr/hud/hud utils",
+    "on-click-right": "~/.config/hypr/hud/hud utils power"
+  }
 }

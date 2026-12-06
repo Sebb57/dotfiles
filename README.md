@@ -22,3 +22,18 @@ Link the folders into `~/.config` so edits here apply directly:
 ```sh
 for d in hypr waybar rofi dunst wlogout; do ln -s ~/dotfiles/$d ~/.config/$d; done
 ```
+
+### HUD (branch `experimentation`)
+
+Square cyberpunk waybar + small floating panels (kitty + python stdlib TUIs, in `hypr/hud/`):
+
+| keys | panel |
+| --- | --- |
+| `SUPER + U` | utils: sys monitor, htop, wifi, bluetooth, volume/mic/brightness, calendar, power |
+| `SUPER + M` | now playing: album art, cava bars, controls |
+| `SUPER + CTRL + space / ← / → / ↑ / ↓` | play-pause / previous / next / player volume |
+
+The same shortcut closes the panel; everything inside is driven from the keyboard
+(`↑↓` / `jk`, `↵`, `esc`). Clicking a waybar block opens the matching page.
+Needs `kitty`, `python3`, `playerctl`, `cava`, `chafa`, `htop`, `networkmanager`, `bluez-utils`.
+
