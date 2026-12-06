@@ -25,7 +25,7 @@ PALETTE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__f
 # fallbacks if palette.css is missing or incomplete
 _DEFAULTS = {
     "screen": "#11100d", "text": "#ddd0b3", "text_dim": "#8c8271", "rule": "#3f392e",
-    "amber": "#e3a93f", "alt": "#d4733a", "ok": "#a3c46a", "warn": "#e3a93f",
+    "accent": "#e3a93f", "alt": "#d4733a", "ok": "#a3c46a", "warn": "#e3a93f",
     "crit": "#e0583e", "case": "#d8cbae", "ink": "#15130f",
 }
 
@@ -48,7 +48,7 @@ THEME = {
     "fg": PALETTE["text"],
     "dim": PALETTE["text_dim"],
     "line": PALETTE["rule"],
-    "accent": PALETTE["amber"],
+    "accent": PALETTE["accent"],
     "alt": PALETTE["alt"],
     "ok": PALETTE["ok"],
     "warn": PALETTE["warn"],

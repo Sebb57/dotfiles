@@ -25,7 +25,7 @@ for d in hypr waybar rofi dunst wlogout; do ln -s ~/dotfiles/$d ~/.config/$d; do
 
 ### HUD (branch `experimentation`)
 
-Beige computer theme: waybar as the beige case, the panels as the black screen.
+Old computer theme matched to the wallpaper: waybar as the light case, the panels as the dark screen.
 Small floating panels run in kitty (python stdlib TUIs, in `hypr/hud/`):
 
 | keys | panel |
@@ -39,7 +39,9 @@ The same shortcut closes the panel; everything inside is driven from the keyboar
 
 Where to tweak:
 
-- colors: `hypr/palette.css` (used by waybar, the panels, their kitty colors and borders)
+- colors: `hypr/palette.css` (used by waybar, the panels, their kitty colors and borders).
+  It is regenerated from the wallpaper (pywal) by `hypr/Scripts/palette.py` on each
+  wallpaper change (`SUPER + Return`), with contrast checks so text stays readable.
 - bar size: `height` / margins in `waybar/config.jsonc`, `font-size` at the top of `waybar/style.css`
 - panel sizes: `SIZES` at the top of `hypr/conf/hud.lua`, text size in `hypr/hud/kitty.conf`
 

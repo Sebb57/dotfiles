@@ -44,7 +44,7 @@ tooltip label {
 #bluetooth,
 #network,
 #battery {
-  padding: 0 14px;
+  padding: 0 11px;
   border-left: 2px solid @case_dark;
 }
 
@@ -95,13 +95,13 @@ tooltip label {
   padding-left: 0;
 }
 
-/* ── clock: black LCD block at the right end ───────────────────────────── */
+/* ── clock: black LCD block in the middle ───────────────────────────────── */
 
 #clock {
   padding: 0 18px;
-  margin: 6px 6px 6px 8px;
+  margin: 6px 0;
   background: @ink;
-  color: @amber;
+  color: @accent;
 }
 
 /* ── states ────────────────────────────────────────────────────────────── */

@@ -1,32 +1,34 @@
 /* Desktop palette — single source of truth.
  *
+ * GENERATED from the wallpaper (Balcony Girl.png)
+ * by Scripts/palette.py, run by wallpaper.sh: edit the mapping there.
+ *
  * Read by: waybar (style.css @import), the HUD panels (hud/lib.py),
  * the HUD kitty windows (hud/hud) and the HUD window borders (conf/hud.lua).
- * Edit a color here, then reload: SUPER + SHIFT + B (waybar), reopen a panel.
  *
- * Theme: old beige computer — beige plastic case, black CRT screen.
+ * Theme: old computer — light case (waybar), dark screen (HUD panels).
  */
 
-/* case: the beige plastic (waybar) */
-@define-color case      #d8cbae;
-@define-color case_dark #b2a487;
-@define-color ink       #15130f;
-@define-color ink_dim   #554d3e;
+/* case: the light plastic (waybar) */
+@define-color case      #e9decc;
+@define-color case_dark #b9b1a4;
+@define-color ink       #101217;
+@define-color ink_dim   #625f5a;
 
-/* screen: the black CRT (HUD panels) */
-@define-color screen    #11100d;
-@define-color text      #ddd0b3;
-@define-color text_dim  #8c8271;
-@define-color rule      #3f392e;
-@define-color amber     #e3a93f;
-@define-color alt       #d4733a;
+/* screen: the dark CRT (HUD panels) */
+@define-color screen    #191c24;
+@define-color text      #e9decc;
+@define-color text_dim  #8b8780;
+@define-color rule      #474749;
+@define-color accent    #c9b196;
+@define-color alt       #dbc7a5;
 
 /* states on the screen (dark background) */
-@define-color ok        #a3c46a;
-@define-color warn      #e3a93f;
-@define-color crit      #e0583e;
+@define-color ok        #8fc45a;
+@define-color warn      #e8913a;
+@define-color crit      #e5533d;
 
-/* the same states, readable on the beige case */
-@define-color ok_ink    #3b6320;
-@define-color warn_ink  #9a4115;
-@define-color crit_ink  #9b2219;
+/* the same states, readable on the case */
+@define-color ok_ink    #48622d;
+@define-color warn_ink  #8b5723;
+@define-color crit_ink  #ac3e2e;

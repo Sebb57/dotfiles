@@ -39,28 +39,28 @@ screen=$(col screen '#11100d')
 text=$(col text '#ddd0b3')
 dim=$(col text_dim '#8c8271')
 rule=$(col rule '#3f392e')
-amber=$(col amber '#e3a93f')
+accent=$(col accent '#e3a93f')
 alt=$(col alt '#d4733a')
 ok=$(col ok '#a3c46a')
 crit=$(col crit '#e0583e')
-beige=$(col case '#d8cbae')
-beige_dark=$(col case_dark '#b2a487')
+light=$(col case '#d8cbae')
+light_dark=$(col case_dark '#b2a487')
 ink=$(col ink '#15130f')
 
 # terminal colors: the panels draw in truecolor, the 16 ANSI colors theme htop / nmtui
 kitty_cmd=(
   kitty --config "$dir/kitty.conf" --class "$class" --title "$class"
-  -o "background=$screen" -o "foreground=$text" -o "cursor=$amber"
-  -o "selection_background=$beige" -o "selection_foreground=$ink"
+  -o "background=$screen" -o "foreground=$text" -o "cursor=$accent"
+  -o "selection_background=$light" -o "selection_foreground=$ink"
   -o "active_border_color=$rule" -o "inactive_border_color=$rule"
   -o "color0=$screen" -o "color8=$dim"
   -o "color1=$crit" -o "color9=$crit"
   -o "color2=$ok" -o "color10=$ok"
-  -o "color3=$amber" -o "color11=$amber"
-  -o "color4=$beige_dark" -o "color12=$beige"
+  -o "color3=$accent" -o "color11=$accent"
+  -o "color4=$light_dark" -o "color12=$light"
   -o "color5=$alt" -o "color13=$alt"
-  -o "color6=$amber" -o "color14=$beige"
-  -o "color7=$text" -o "color15=$beige"
+  -o "color6=$accent" -o "color14=$light"
+  -o "color7=$text" -o "color15=$light"
 )
 
 mkdir -p "$cache"
@@ -83,8 +83,8 @@ method = noncurses
 [color]
 gradient = 1
 gradient_count = 3
-gradient_color_1 = '$beige_dark'
-gradient_color_2 = '$amber'
+gradient_color_1 = '$light_dark'
+gradient_color_2 = '$accent'
 gradient_color_3 = '$alt'
 
 [smoothing]
