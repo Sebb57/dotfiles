@@ -108,7 +108,7 @@ class MenuPage(Panel, ListMixin):
         ("CTRL", "volume · mic · brightness", "ctrl"),
         ("CAL", "clock · calendar", "cal"),
         ("MUSIC", "now playing  (SUPER + M)", "music"),
-        ("POWER", "lock · suspend · reboot · shutdown", "power"),
+        ("POWER", "lock · logout · reboot · shutdown", "power"),
     ]
 
     def __init__(self, app):
@@ -778,7 +778,6 @@ class PowerPage(Panel, ListMixin):
 
     ITEMS = [
         ("LOCK", "hyprlock", False),
-        ("SUSPEND", "systemctl suspend", False),
         ("LOGOUT", "hyprctl dispatch 'hl.dsp.exit()'", True),
         ("REBOOT", "systemctl reboot", True),
         ("SHUTDOWN", "systemctl poweroff", True),
