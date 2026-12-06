@@ -1,4 +1,5 @@
--- Workspaces stay numbered 1..N: when 5 closes, 6 becomes 5 and SUPER + 5 goes there
+-- When a workspace closes, the ones above slide down: 5 closes, 6 becomes 5.
+-- New workspaces keep their number: SUPER + 9 opens 9, even from 2.
 
 local function compact()
     local ids = {}
@@ -21,4 +22,3 @@ local function schedule()
 end
 
 hl.on("workspace.removed", schedule)
-hl.on("workspace.created", schedule) -- SUPER + 9 with 3 workspaces lands on 4
