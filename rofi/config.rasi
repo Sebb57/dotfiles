@@ -1,16 +1,17 @@
+@import "colors.rasi"
+
 * {
-  /* Default background color */
-  background-color: #282738;
-  text-color:       #CBA6F7;  /* Changed to purple */
+  background-color: @pal-bg;
+  text-color:       @pal-accent;
   font: "JetBrainsMono Bold 10";
 }
 
 window {
   padding: 1em;
-  border-color: #282738;
+  border-color: @pal-bg;
   border:       5px;
   border-radius: 10px;
-  background-color: #282738;
+  background-color: @pal-bg;
 }
 
 mainbox {
@@ -26,13 +27,13 @@ message {
     border-radius:               15px;
     border-color:                inherit;
     background-color:            inherit;
-    text-color:                  inherit;  /* Now inherits purple */
+    text-color:                  inherit;
     size:                        400em;
 }
 
 textbox {
     background-color:            inherit;
-    text-color:                  inherit;  /* Inherits purple */
+    text-color:                  inherit;
     vertical-align:              0.5;
     horizontal-align:            0.5;
     placeholder-color:           inherit;
@@ -63,18 +64,18 @@ element, element-text, element-icon, button {
 inputbar {
   margin: 0px 10px;
   spacing: 0.4em;
-  border-color: #282738;
+  border-color: @pal-bg;
   border:        5px;
-  background-color: #282738;
+  background-color: @pal-bg;
   children: [entry,overlay,case-indicator];
 }
 
 listview, message {
   padding: 0.5em;
-  border-color: #282738;
+  border-color: @pal-bg;
   border:        5px;
   border-radius: 10px;
-  background-color: #282738;
+  background-color: @pal-bg;
   columns: 1;
   lines:   8;
 }
@@ -83,8 +84,8 @@ listview {
   border:       0px 5px 5px 5px;
   border-radius: 10px 10px 10px 10px;
   spacing: 10px;
-  background-color: #282738;
-  border-color:     #282738;
+  background-color: @pal-bg;
+  border-color:     @pal-bg;
   scrollbar:    true;
 }
 
@@ -92,12 +93,12 @@ element {
     border:  5px;
     border-radius: 5px;
     padding: 5px;
-    border-color: #282738;
+    border-color: @pal-bg;
 }
 
 element-text {
-    background-color: #282738;
-    text-color:       #FFFFFF;  /* White (unchanged) */
+    background-color: @pal-bg;
+    text-color:       @pal-fg;
     font: "JetBrains Mono Medium";
 }
 
@@ -107,31 +108,31 @@ element.normal.active,
 element.alternate.normal,
 element.alternate.urgent,
 element.alternate.active {
-    background-color: #282738;
-    text-color:       #CBA6F7;  /* Changed to purple */
+    background-color: @pal-bg;
+    text-color:       @pal-accent;
 }
 
 element.selected.normal,
 element.selected.urgent,
 element.selected.active {
-    background-color: #CBA6F7;  /* Purple background */
-    border-color:     #CBA6F7;
-    text-color:       #282738;  /* Dark text for contrast */
+    background-color: @pal-accent;
+    border-color:     @pal-accent;
+    text-color:       @pal-bg;
 }
 
 element-text.selected.normal,
 element-text.selected.urgent,
 element-text.selected.active {
-    background-color: #CBA6F7;  /* Purple */
-    border-color:     #CBA6F7;
-    text-color:       #282738;  /* Dark text */
+    background-color: @pal-accent;
+    border-color:     @pal-accent;
+    text-color:       @pal-bg;
     font: "JetBrains Mono Medium";
 }
 
 scrollbar {
     width:        4px;
     border:       0;
-    handle-color: #CBA6F7;  /* Purple scrollbar */
+    handle-color: @pal-accent;
     handle-width: 8px;
     padding:      0;
 }
@@ -143,30 +144,30 @@ mode-switcher {
 }
 
 button {
-    text-color: #CBA6F7;  /* Purple text */
+    text-color: @pal-accent;
     border:       0px 0px 5px;
-    border-color: #282738;
+    border-color: @pal-bg;
     border-radius:    10px 10px 0 0;
-    background-color: #282738;
+    background-color: @pal-bg;
     horizontal-align: 0.5;
 }
 
 button.selected.normal {
-    text-color: #CBA6F7;  /* Purple text */
+    text-color: @pal-accent;
     margin: 0px;
     padding: 0px;
     border:     5px 5px 5px 5px;
-    border-color: #282738;
+    border-color: @pal-bg;
     border-radius:    10px 10px 10px 10px;
-    background-color: #353446;
+    background-color: @pal-surface;
 }
 
 entry {
     placeholder: "Search here";
-    placeholder-color: #282738;
-    border-color: #353446;
-    background-color: #353446;
+    placeholder-color: @pal-dim;
+    border-color: @pal-surface;
+    background-color: @pal-surface;
     border:        10px;
     border-radius: 2px 2px 2px 2px;
-    text-color: #CBA6F7;  /* Purple text */
+    text-color: @pal-accent;
 }

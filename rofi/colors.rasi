@@ -1,0 +1,8 @@
+/* generated from Balcony Girl.png by hypr/Scripts/palette.py, imported by the rofi themes */
+* {
+    pal-bg:      #191c24;
+    pal-surface: #2a2c31;
+    pal-fg:      #e9decc;
+    pal-dim:     #8b8780;
+    pal-accent:  #c9b196;
+}

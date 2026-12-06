@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Utils panel (SUPER + U): utils.py [sys|top|net|bt|ctrl|cal|power]"""
+"""Utils panel (SUPER + Escape): utils.py [sys|top|net|bt|ctrl|cal|power]"""
 
 import calendar
 import datetime

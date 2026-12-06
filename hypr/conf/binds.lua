@@ -31,7 +31,6 @@ hl.bind(key("P"), hl.dsp.window.pseudo())
 hl.bind(key("SHIFT + B"), hl.dsp.exec_cmd(scripts .. "reload-waybar.sh"))
 hl.bind(key("Return"), hl.dsp.exec_cmd(scripts .. "wallpaper.sh"))
 hl.bind(key("SHIFT + S"), hl.dsp.exec_cmd(rofi .. "screenshot-wl.sh"))
-hl.bind(key("Escape"), hl.dsp.exec_cmd(rofi .. "power"))
 
 -- Volume (wpctl) and brightness (brightnessctl): work on the lock screen and repeat when held
 local media = { locked = true, repeating = true }

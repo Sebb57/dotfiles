@@ -30,7 +30,7 @@ Small floating panels run in kitty (python stdlib TUIs, in `hypr/hud/`):
 
 | keys | panel |
 | --- | --- |
-| `SUPER + U` | utils: sys monitor, htop, wifi, bluetooth, volume/mic/brightness, calendar, power |
+| `SUPER + Escape` | utils: sys monitor, htop, wifi, bluetooth, volume/mic/brightness, calendar, power |
 | `SUPER + M` | now playing (album art, progress, controls) with the real `cava` below |
 | `SUPER + CTRL + space / ← / → / ↑ / ↓` | play-pause / previous / next / player volume |
 
@@ -39,7 +39,7 @@ The same shortcut closes the panel; everything inside is driven from the keyboar
 
 Where to tweak:
 
-- colors: `hypr/palette.css` (used by waybar, the panels, their kitty colors and borders).
+- colors: `hypr/palette.css` (used by waybar, the panels, their kitty colors and borders) and `rofi/colors.rasi`.
   It is regenerated from the wallpaper (pywal) by `hypr/Scripts/palette.py` on each
   wallpaper change (`SUPER + Return`), with contrast checks so text stays readable.
 - bar size: `height` / margins in `waybar/config.jsonc`, `font-size` at the top of `waybar/style.css`

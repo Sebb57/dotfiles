@@ -56,7 +56,7 @@ sed -i "/CURRENT SONG/,/}/ s|color = rgba([^)]*)|color = $accent_rgba|" "$hyprlo
 
 "$HOME/.config/hypr/Scripts/term_colors.sh"
 "$HOME/.config/hypr/Scripts/cava_colors.sh"
-# desktop palette (waybar, HUD panels, their borders) from the same wal colors
+# desktop palette (waybar, HUD, rofi) from the same wal colors
 python3 "$HOME/.config/hypr/Scripts/palette.py" >/dev/null
 "$HOME/.config/hypr/Scripts/reload-waybar.sh"
 hyprctl reload config-only >/dev/null

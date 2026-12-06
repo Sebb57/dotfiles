@@ -1,4 +1,4 @@
--- HUD panels (hud/hud): SUPER + M music, SUPER + U utils, same key closes
+-- HUD panels (hud/hud): SUPER + M music, SUPER + Escape utils, same key closes
 
 -- Sizes (text size in hud/kitty.conf)
 local SIZES = {
@@ -15,7 +15,7 @@ local function key(k)
 end
 
 hl.bind(key("M"), hl.dsp.exec_cmd(hud .. " music"))
-hl.bind(key("U"), hl.dsp.exec_cmd(hud .. " utils"))
+hl.bind(key("Escape"), hl.dsp.exec_cmd(hud .. " utils"))
 
 -- Music
 local player = "playerctl -p spotify,%any "

@@ -1,14 +1,16 @@
+@import "colors.rasi"
+
 * {
-  background-color: #282738;
-  text-color:       #CBA6F7;
+  background-color: @pal-bg;
+  text-color:       @pal-accent;
   font: "JetBrainsMono Bold 10";
 }
 
 window {
-  border-color: #282738;
+  border-color: @pal-bg;
   border:       5px;
   border-radius: 10px;
-  background-color: #282738;
+  background-color: @pal-bg;
   width: 300px;
 }
 
@@ -61,10 +63,10 @@ element,element-text,element-icon, button {
 
 listview, message {
   padding: 0.5em;
-  border-color: #282738;
+  border-color: @pal-bg;
   border:        5px;
   border-radius: 10px;
-  background-color: #282738;
+  background-color: @pal-bg;
   columns: 1;
   lines: 3;
 }
@@ -72,8 +74,8 @@ listview, message {
 listview {
   border:       5px 5px 5px 5px;
   border-radius: 10px 10px 10px 10px;
-  background-color: #353446;
-  border-color:     #282738;
+  background-color: @pal-surface;
+  border-color:     @pal-bg;
   font: "JetBrains Mono Medium";
   scrollbar: false;
 }
@@ -82,99 +84,99 @@ element {
     border:  5px;
     border-radius: 5px;
     padding: 5px;
-    border-color: #353446;
+    border-color: @pal-surface;
 }
 
 element-text {
-    background-color: #353446;
-    text-color:       #FFFFFF;
+    background-color: @pal-surface;
+    text-color:       @pal-fg;
     font: "JetBrains Mono Medium";
     margin:   0px 50px;
 }
 
 element normal.normal {
-    background-color: #353446;
-    text-color:       #CBA6F7;
+    background-color: @pal-surface;
+    text-color:       @pal-accent;
 }
 element.normal.urgent {
-    background-color: #353446;
-    text-color:       #CBA6F7;
+    background-color: @pal-surface;
+    text-color:       @pal-accent;
 }
 element.normal.active {
-    background-color: #353446;
-    text-color:       #CBA6F7;
+    background-color: @pal-surface;
+    text-color:       @pal-accent;
 }
 element.selected.normal {
-    background-color: #CBA6F7;
-    border-color: #CBA6F7;
-    text-color:       #282738;
+    background-color: @pal-accent;
+    border-color: @pal-accent;
+    text-color:       @pal-bg;
 }
 element.selected.urgent {
-    background-color: #CBA6F7;
-    border-color: #CBA6F7;
-    text-color:       #282738;
+    background-color: @pal-accent;
+    border-color: @pal-accent;
+    text-color:       @pal-bg;
 }
 element.selected.active {
-    background-color: #CBA6F7;
-    border-color: #CBA6F7;
-    text-color:       #282738;
+    background-color: @pal-accent;
+    border-color: @pal-accent;
+    text-color:       @pal-bg;
 }
 element.alternate.normal {
-    background-color: #353446;
-    text-color:       #CBA6F7;
+    background-color: @pal-surface;
+    text-color:       @pal-accent;
 }
 element.alternate.urgent {
-    background-color: #353446;
-    text-color:       #CBA6F7;
+    background-color: @pal-surface;
+    text-color:       @pal-accent;
 }
 element.alternate.active {
-    background-color: #353446;
-    text-color:       #CBA6F7;
+    background-color: @pal-surface;
+    text-color:       @pal-accent;
 }
 
 element-text.selected.normal {
-    background-color: #CBA6F7;
-    border-color: #CBA6F7;
-    text-color:       #282738;
+    background-color: @pal-accent;
+    border-color: @pal-accent;
+    text-color:       @pal-bg;
     font: "JetBrains Mono Medium";
 }
 element-text.selected.urgent {
-    background-color: #CBA6F7;
-    border-color: #CBA6F7;
-    text-color:       #282738;
+    background-color: @pal-accent;
+    border-color: @pal-accent;
+    text-color:       @pal-bg;
     font: "JetBrains Mono Medium";
 }
 element-text.selected.active {
-    background-color: #CBA6F7;
-    border-color: #CBA6F7;
-    text-color:       #282738;
+    background-color: @pal-accent;
+    border-color: @pal-accent;
+    text-color:       @pal-bg;
     font: "JetBrains Mono Medium";
 }
 
 button {
-    text-color: #CBA6F7;
+    text-color: @pal-accent;
     border:       0px 0px 5px ;
-    border-color: #282738;
+    border-color: @pal-bg;
     border-radius:    10px 10px 0 0;
-    background-color: #282738;
+    background-color: @pal-bg;
     horizontal-align: 0.5;
 }
 button selected.normal {
-    text-color: #CBA6F7;
+    text-color: @pal-accent;
     margin: 0px;
     padding: 0px;
     border:     5px 5px 5px 5px ;
-    border-color: #282738;
+    border-color: @pal-bg;
     border-radius:    10px 10px 10px 10px;
-    background-color: #353446;
+    background-color: @pal-surface;
 }
 
 entry {
     placeholder: "Search here";
-    placeholder-color: #282738;
-    border-color: #353446;
-    background-color: #353446;
+    placeholder-color: @pal-dim;
+    border-color: @pal-surface;
+    background-color: @pal-surface;
     border:        10px;
     border-radius: 2px 2px 2px 2px;
-    text-color: #CBA6F7;
+    text-color: @pal-accent;
 }

@@ -9,6 +9,7 @@ import sys
 HERE = os.path.dirname(os.path.realpath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "palette.css")
 SRC = os.path.expanduser("~/.cache/wal/colors.json")
+ROFI = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "rofi", "colors.rasi")
 
 # state colors keep their meaning on any wallpaper
 OK, WARN, CRIT = "#8fc45a", "#e8913a", "#e5533d"
@@ -76,6 +77,7 @@ def build(wal):
     text = readable(fg, screen, 9)
     text_dim = readable(mix(text, screen, 0.45), screen, 4.5)
     rule = mix(screen, text, 0.22)
+    surface = mix(screen, text, 0.08)
 
     # accent = color4 like hyprlock, alt = most colorful other tone
     accent = readable(colors["color4"], screen, 5)
@@ -83,11 +85,11 @@ def build(wal):
     alt_src = max(others, key=lambda c: (saturation(c), luminance(c)))
     alt = readable(alt_src, screen, 4.5)
     # the clock is accent on ink
-    accent = readable(accent, ink, 5)
+    accent = readable(readable(accent, ink, 5), surface, 4.5)
 
     return {
         "case": case, "case_dark": case_dark, "ink": ink, "ink_dim": ink_dim,
-        "screen": screen, "text": text, "text_dim": text_dim, "rule": rule,
+        "screen": screen, "surface": surface, "text": text, "text_dim": text_dim, "rule": rule,
         "accent": accent, "alt": alt,
         "ok": readable(OK, screen, 4.5), "warn": readable(WARN, screen, 4.5), "crit": readable(CRIT, screen, 4.5),
         "ok_ink": readable(OK, case, 4.5), "warn_ink": readable(WARN, case, 4.5), "crit_ink": readable(CRIT, case, 4.5),
@@ -122,16 +124,33 @@ TEMPLATE = """/* generated from {wallpaper} by Scripts/palette.py, used by wayba
 """
 
 
+ROFI_TEMPLATE = """/* generated from {wallpaper} by hypr/Scripts/palette.py, imported by the rofi themes */
+* {{
+    pal-bg:      {screen};
+    pal-surface: {surface};
+    pal-fg:      {text};
+    pal-dim:     {text_dim};
+    pal-accent:  {accent};
+}}
+"""
+
+
+def write(path, text):
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else SRC
     with open(src) as f:
         wal = json.load(f)
     pal = build(wal)
     wallpaper = os.path.basename(wal.get("wallpaper", "?"))
-    tmp = OUT + ".tmp"
-    with open(tmp, "w") as f:
-        f.write(TEMPLATE.format(wallpaper=wallpaper, **pal))
-    os.replace(tmp, OUT)
+    write(OUT, TEMPLATE.format(wallpaper=wallpaper, **pal))
+    if os.path.isdir(os.path.dirname(ROFI)):
+        write(ROFI, ROFI_TEMPLATE.format(wallpaper=wallpaper, **pal))
     for name in ("case", "ink", "screen", "text", "accent", "alt"):
         print(f"{name:7} {pal[name]}")
 
