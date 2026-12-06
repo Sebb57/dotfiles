@@ -62,17 +62,12 @@ sed -i "/CURRENT SONG/,/}/ s|color = rgba([^)]*)|color = $accent_rgba|" "$hyprlo
 if pgrep -x "hyprpaper" >/dev/null; then
   # Update hyprpaper config
   if [ -f "$hyprpaper_config" ]; then
-    # Update both preload and wallpaper entries
-    sed -i \
-      -e "s|preload = .*|preload = $WALLPAPER|" \
-      -e "s|wallpaper = .*|wallpaper = ,$WALLPAPER|" \
-      "$hyprpaper_config"
-    
-    # Reload hyprpaper
-    hyprctl hyprpaper unload all
-    hyprctl hyprpaper preload "$WALLPAPER"
-    hyprctl hyprpaper wallpaper ,"$WALLPAPER"
-    
+    # Persist the choice in the wallpaper { } block (hyprpaper >= 0.8)
+    sed -i "/wallpaper {/,/}/ s|^\(\s*path = \).*|\1$WALLPAPER|" "$hyprpaper_config"
+
+    # Apply it live (preload/unload no longer exist in hyprpaper >= 0.8)
+    hyprctl hyprpaper wallpaper ",$WALLPAPER,cover"
+
     notify-send "Wallpaper Changed" -i "$WALLPAPER" --app-name=Wallpaper
   else
     notify-send "Hyprpaper config not found" "Could not update wallpaper" --app-name=Wallpaper
@@ -95,7 +90,7 @@ fi
 
 # Update wlogout background
 if [ -f "$wlogout_css" ]; then
-  sed -i '/window {/,/}/ s|background-.*||g' "$wlogout_css"
+  sed -i '/window {/,/}/ {/background-/d}' "$wlogout_css"
   sed -i "/window {/a\    background-image: url(\"$WALLPAPER\");\n    background-size: cover;\n    background-position: center;" "$wlogout_css"
 else
   notify-send "wlogout config not found" "Could not update logout screen background" --app-name=wlogout

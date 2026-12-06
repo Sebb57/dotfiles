@@ -13,3 +13,12 @@ git clone https://github.com/Sebb57/dotfiles ~/dotfiles
 ```
 
 On Ubuntu under WSL, use the `wsl` branch instead.
+
+## hyprland, waybar, rofi, dunst, wlogout
+
+The Hyprland config is in Lua (Hyprland >= 0.57): `hypr/hyprland.lua` loads the modules in `hypr/conf/`.
+Link the folders into `~/.config` so edits here apply directly:
+
+```sh
+for d in hypr waybar rofi dunst wlogout; do ln -s ~/dotfiles/$d ~/.config/$d; done
+```

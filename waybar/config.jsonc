@@ -6,7 +6,8 @@
     
     "custom/arch": { 
       "format": "  ", 
-      "tooltip": false
+      "tooltip": false,
+      "on-click": "xdg-open https://wiki.archlinux.org/"
     },
 
     "hyprland/workspaces": {
@@ -30,20 +31,20 @@
       "format-icons": {
         "Playing": "<span>󰒮 󰐌 󰒭</span>",
         "Paused": "<span>󰒮 󰏥 󰒭</span>"
-      },
+      }
     },
 
     "custom/playerlabel": {
       "format": "<span>{}</span>",
       "return-type": "json",
-      "max-length": 48,
+      "max-length": 34,
       "exec": "playerctl -a metadata --format '{\"text\": \"{{artist}} - {{markup_escape(title)}}\", \"tooltip\": \"{{playerName}} : {{markup_escape(title)}}\", \"alt\": \"{{status}}\", \"class\": \"{{status}}\"}' -F"
     },
     "custom/cava": {
       "exec": "python3 ~/.config/waybar/scripts/cava.py waybar --json --hide-when-inactive",
       "return-type": "json",
       "format": "{}",
-      "restart-interval": 0,
+      "restart-interval": 1,
       "tooltip": false,
       "min-length": 0,
       "max-length": 50
@@ -71,7 +72,7 @@
         "default": ["", "", "󰕾", "󰕾", "󰕾", "", "", ""]
       },
       "on-click": "pavucontrol",
-      "scroll-step": 1,
+      "scroll-step": 1
     },
     "bluetooth": {
       "format": " {status}",
@@ -105,5 +106,5 @@
         "tooltip": false,
         "interval": 1,  // Update every second
         "battery-path": "/sys/class/power_supply/BAT0"
-    },
+    }
 }
