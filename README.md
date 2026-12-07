@@ -2,6 +2,19 @@
 
 these are my dotfiles, feel free to use/improve them !
 
+## install on a fresh Arch
+
+```sh
+sudo pacman -S --needed git
+git clone https://github.com/Sebb57/dotfiles ~/dotfiles
+~/dotfiles/install.sh             # -n to see what it would do, --help for the options
+```
+
+`install.sh` installs the packages (pacman, then pywal, wlogout and spotify from the AUR with yay),
+links the configs with `setup.sh`, copies `wallpapers/` to `~/wallpapers`, enables NetworkManager and
+bluetooth, starts Hyprland when logging in on tty1 and finishes with `nvim/install.sh`.
+Run it as your user; it is safe to run again. Reboot when it is done.
+
 ## nvim
 
 `nvim/install.sh` installs everything the Neovim config needs (Arch, Fedora, Debian/Ubuntu),
