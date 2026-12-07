@@ -118,7 +118,9 @@ tooltip label {
 #battery.critical:not(.charging) {
   background: @crit_ink;
   color: @case;
-  animation: blink 0.8s steps(2) infinite;
+  border-top: 2px solid @ink;
+  border-right: 2px solid @ink;
+  border-bottom: 2px solid @ink;
 }
 
 #pulseaudio.muted,
@@ -126,11 +128,4 @@ tooltip label {
 #bluetooth.disabled,
 #network.disconnected {
   color: @ink_dim;
-}
-
-@keyframes blink {
-  to {
-    background: @ink;
-    color: @case;
-  }
 }
