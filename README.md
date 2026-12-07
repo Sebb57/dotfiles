@@ -2,18 +2,20 @@
 
 these are my dotfiles, feel free to use/improve them !
 
-## install on a fresh Arch
+## install on Arch
+
+After archinstall (the Hyprland profile or a bare install), as your user, in a terminal or a tty:
 
 ```sh
-sudo pacman -S --needed git
-git clone https://github.com/Sebb57/dotfiles ~/dotfiles
-~/dotfiles/install.sh             # -n to see what it would do, --help for the options
+bash <(curl -fsSL https://raw.githubusercontent.com/Sebb57/dotfiles/main/install.sh)
 ```
 
-`install.sh` installs the packages (pacman, then pywal, wlogout and spotify from the AUR with yay),
-links the configs with `setup.sh`, copies `wallpapers/` to `~/wallpapers`, enables NetworkManager and
-bluetooth, starts Hyprland when logging in on tty1 and finishes with `nvim/install.sh`.
-Run it as your user; it is safe to run again. Reboot when it is done.
+It clones the repo to `~/dotfiles`, installs the packages (pacman, then pywal, wlogout and spotify
+from the AUR with yay), swaps pulseaudio for pipewire, links the configs with `setup.sh`,
+copies `wallpapers/` to `~/wallpapers`, switches the network to NetworkManager, enables bluetooth,
+starts Hyprland on tty1 when there is no display manager, runs `nvim/install.sh`, then offers to reboot.
+Safe to run again (`~/dotfiles/install.sh`); `--help` for the options, `-n` for a dry run,
+the log is in `~/.cache/dotfiles-install.log`.
 
 ## nvim
 
@@ -34,7 +36,7 @@ The Hyprland config is in Lua (Hyprland >= 0.57): `hypr/hyprland.lua` loads the 
 (existing configs are moved to `<name>.bak.<date>`, safe to run again):
 
 ```sh
-~/dotfiles/setup.sh               # hypr waybar nvim rofi dunst wlogout
+~/dotfiles/setup.sh               # hypr waybar nvim rofi dunst wlogout alacritty cava
 ~/dotfiles/setup.sh -n hypr       # dry run, only some folders
 ```
 

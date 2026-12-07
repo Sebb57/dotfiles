@@ -4,9 +4,10 @@ set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
-# hypr also uses rofi (launcher, wallpaper picker), dunst (notifications) and wlogout
-DEFAULT=(hypr waybar nvim rofi dunst wlogout)
-NEEDS=(Hyprland hyprpaper hyprlock waybar kitty rofi dunst wal cava chafa playerctl brightnessctl jq grim nvim python3)
+# hypr also uses rofi (launcher, wallpaper picker), dunst (notifications), wlogout,
+# alacritty (SUPER + Z) and cava; wallpaper.sh writes the colors of the last two
+DEFAULT=(hypr waybar nvim rofi dunst wlogout alacritty cava)
+NEEDS=(Hyprland hyprpaper hyprlock waybar kitty alacritty rofi dunst wal cava chafa playerctl brightnessctl jq grim nvim python3)
 
 usage() {
     cat <<EOF

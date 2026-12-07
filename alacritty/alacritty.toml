@@ -1,0 +1,75 @@
+[font]
+size = 12.0
+
+[font.normal]
+#family = "JetBrainsMono Nerd Font"
+family = "FiraCode"
+style = "Regular"
+
+[window]
+opacity = 0.8
+
+[window.padding]
+x = 15
+y = 15
+
+[selection]
+save_to_clipboard = true
+# BEGIN WAL
+[colors.primary]
+background = '#191c24'
+foreground = '#e9decc'
+
+[colors.cursor]
+text   = '#191c24' # Apply background color to color of text inside cursor
+cursor = '#e9decc' # Apply foreground color to color of cursor
+
+[colors.vi_mode_cursor]
+text    = '#191c24' # Same as above
+cursor  = '#e9decc'
+
+[colors.search.matches]
+foreground = '#191c24' # Same as above
+background = '#e9decc' # Apply bright/white color to bg color of matching search
+
+[colors.search.focused_match]
+foreground = 'CellBackground'
+background = 'CellForeground'
+
+[colors.line_indicator]
+foreground = 'None'
+background = 'None'
+
+[colors.footer_bar]
+foreground = '#a39b8e'
+background = '#e9decc'
+
+[colors.selection]
+text       = 'CellBackground'
+background = 'CellForeground'
+
+[colors.normal]
+black   = '#191c24'
+red     = '#6F7587'
+green   = '#798C8F'
+yellow  = '#9E9A99'
+blue    = '#C9B196'
+magenta = '#D1BAAA'
+cyan    = '#DBC7A5'
+white   = '#e9decc'
+
+[colors.bright]
+black   = '#a39b8e'
+red     = '#6F7587'
+green   = '#798C8F'
+yellow  = '#9E9A99'
+blue    = '#C9B196'
+magenta = '#D1BAAA'
+cyan    = '#DBC7A5'
+white   = '#e9decc'
+# END WAL
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"
